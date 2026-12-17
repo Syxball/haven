@@ -1,3 +1,8 @@
+## 0.2.0 (2026-12-17)
+
+- Tile icons: when no Icon is set, try a chain of common favicon paths (`favicon.ico`, `apple-touch-icon.png`, `apple-touch-icon-precomposed.png`, `favicon-32x32.png`, `favicon.svg`) before falling back to the initial-letter badge
+- Tile editor: add a "Known app" picker with ~20 common self-hosted apps (Synology DSM, UniFi, Home Assistant, Pi-hole, Proxmox, Grafana, Nextcloud, Jellyfin, TrueNAS, etc.) that fills the Icon field with that vendor's own icon URL — useful for local admin consoles (e.g. Synology DSM, UniFi) whose favicon isn't discoverable at a standard path
+
 ## 0.1.1 (2026-12-17)
 
 - Add a default favicon (🏠) for the page's own browser tab, via inline SVG data URI — no external file, no network call

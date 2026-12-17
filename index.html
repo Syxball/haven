@@ -81,6 +81,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   <label>Name</label><input name="name" required>
   <label>URL</label><input name="url" placeholder="http://192.168.1.10:8080" required>
   <label>Icon (emoji, image URL, or blank for favicon)</label><input name="icon">
+  <label>Known app (optional, fills Icon above)</label><select name="knownIcon"><option value="">— pick an app —</option></select>
   <div class="row"><button value="cancel" type="button" data-close>Cancel</button><button class="primary" value="ok">Save</button></div>
 </form></dialog>
 
@@ -148,6 +149,38 @@ const el = (tag, props = {}, ...kids) => {
   return e;
 };
 
+/* Known self-hosted apps: direct links to each vendor's own icon, for tiles
+   whose target device doesn't serve a discoverable favicon (e.g. local admin
+   consoles like Synology DSM, UniFi). Picking one just fills the Icon field. */
+const KNOWN_APPS = [
+  ['AdGuard Home', 'https://st2.adguardcdn.com/favicons/adguard/apple-touch-icon.png'],
+  ['ESPHome', 'https://esphome.io/favicon.svg'],
+  ['Grafana', 'https://grafana.com/mw/icons/apple-icon.png'],
+  ['Home Assistant', 'https://www.home-assistant.io/images/favicon-192x192.png'],
+  ['Homebridge', 'https://homebridge.io/assets/images/apple-touch-icon.png'],
+  ['Immich', 'https://immich.app/favicon.ico'],
+  ['Jellyfin', 'https://jellyfin.org/images/favicon.ico'],
+  ['Nextcloud', 'https://nextcloud.com/c/uploads/2022/03/favicon.png'],
+  ['OPNsense', 'https://opnsense.org/wp-content/themes/template/assets/images/favicon/apple-icon-180x180.png'],
+  ['Pi-hole', 'https://wp-cdn.pi-hole.net/wp-content/uploads/2016/12/cropped-Vortex-R-192x192.png'],
+  ['Portainer', "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 288.58 302.75'%3E%3Cpath fill='%232e90fa' d='M205.79,69.73v-14.85h23.37v-13.36h-80.27l-54.82-31.62V0h-19.35v9.87l-54.88,31.65H0v13.36h74.71v247.87h19.35V54.88h104.04v14.63c-1.2-.02-2.41-.03-3.64-.03h-85.8v233.27h67.15v-73.52h18.73c59.2,0,94.05-18.31,94.05-78.84v-2.06c0-56.38-30.5-76.23-82.79-78.6ZM74.71,41.52h-38.86l38.86-22.42v22.42ZM94.06,41.52v-22.39l38.81,22.39h-38.81ZM227.42,175.25h-51.76v-51.76h22.43v-53.98c2.61.03,5.18.1,7.69.21v53.76h21.64v51.76Z'/%3E%3C/svg%3E"],
+  ['Proxmox VE', 'https://www.proxmox.com/favicon.svg'],
+  ['Radarr', 'https://radarr.video/img/favicon.ico'],
+  ['Sonarr', 'https://sonarr.tv/img/favicon.ico'],
+  ['Synology DSM', 'https://fileres.synology.com/images/common/favicon/syno/icon-64x64.png'],
+  ['Tailscale', 'https://tailscale.com/favicon.svg'],
+  ['TrueNAS', 'https://www.truenas.com/wp-content/uploads/2020/08/cropped-TN-favicon-250x250.png'],
+  ['UniFi', 'https://www.ui.com/uicom/apple-touch-icon.png'],
+  ['Uptime Kuma', 'https://uptime.kuma.pet/img/icon.svg'],
+  ['qBittorrent', 'https://www.qbittorrent.org/favicon.svg'],
+];
+const knownIconSel = document.querySelector('select[name=knownIcon]');
+KNOWN_APPS.forEach(([name, icon]) => knownIconSel.append(el('option', { value: icon, textContent: name })));
+knownIconSel.onchange = () => {
+  if (knownIconSel.value) $('#tileForm').icon.value = knownIconSel.value;
+  knownIconSel.value = '';
+};
+
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
@@ -203,14 +236,36 @@ function applyMode() {
 function iconNode(t) {
   const box = el('div', { className: 'ico' });
   const fallback = () => { box.textContent = (t.name || '?')[0].toUpperCase(); };
-  let src = '';
-  if (/^(https?:|data:|\/|\.\/)/.test(t.icon || '')) src = t.icon;
-  else if (t.icon) { box.textContent = t.icon; return box; }
-  else { try { src = new URL(t.url).origin + '/favicon.ico'; } catch (e) {} }
-  if (!src) { fallback(); return box; }
-  const img = el('img', { src, alt: '', loading: 'lazy' });
-  img.onerror = () => { img.remove(); fallback(); };
+  if (t.icon) {
+    if (/^(https?:|data:|\/|\.\/)/.test(t.icon)) {
+      const img = el('img', { src: t.icon, alt: '', loading: 'lazy' });
+      img.onerror = () => { img.remove(); fallback(); };
+      box.append(img);
+    } else {
+      box.textContent = t.icon;
+    }
+    return box;
+  }
+  let origin = '';
+  try { origin = new URL(t.url).origin; } catch (e) {}
+  if (!origin) { fallback(); return box; }
+  // No icon set: try common favicon paths in turn before giving up to the letter fallback.
+  const candidates = [
+    origin + '/favicon.ico',
+    origin + '/apple-touch-icon.png',
+    origin + '/apple-touch-icon-precomposed.png',
+    origin + '/favicon-32x32.png',
+    origin + '/favicon.svg',
+  ];
+  const img = el('img', { alt: '', loading: 'lazy' });
+  let i = 0;
+  const tryNext = () => {
+    if (i >= candidates.length) { img.remove(); fallback(); return; }
+    img.src = candidates[i++];
+  };
+  img.onerror = tryNext;
   box.append(img);
+  tryNext();
   return box;
 }
 
@@ -373,6 +428,7 @@ function openTile(cat, t) {
   f.name.value = t ? t.name : '';
   f.url.value = t ? t.url : '';
   f.icon.value = t ? t.icon : '';
+  f.knownIcon.value = '';
   const dlg = $('#tileDlg');
   dlg.returnValue = '';
   dlg.onclose = () => {

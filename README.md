@@ -34,5 +34,6 @@ Open `index.html` in a browser (and set it as your homepage if you like). Your t
 |---------|------|--------|-------|
 | 0.1.0 | 2026-12-17 | Stephen | Initial release: tiles, movable/resizable groups, themes, JSON export/import, backups |
 | 0.1.1 | 2026-12-17 | Stephen | Add default favicon for the page's own browser tab |
+| 0.2.0 | 2026-12-17 | Stephen | Smarter tile-icon fallback chain; known-app icon picker in the tile editor |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._
