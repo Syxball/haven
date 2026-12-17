@@ -1,0 +1,37 @@
+# html-startup-page - Documentation
+
+## Overview
+
+A local startup page: one `index.html` that shows your bookmarks as tiles inside movable, resizable group boxes, with a clock and search bar. No server or install needed. Open the file in a browser.
+
+## Feature Guide
+
+- **Tiles:** click Edit, then "+ Add tile" in a group. Icon can be an emoji, an image URL, or blank to use the site's favicon (falls back to the first letter).
+- **Groups:** in Edit mode use the heading buttons to rename, delete, or reset a group's size ("Auto size"). "+ Add category" adds a new group.
+- **Move groups:** in Edit mode drag a group by its heading. Positions snap to a 10px grid. "Reset layout" returns to the automatic wrapping layout and keeps sizes.
+- **Resize groups:** in Edit mode drag the corner handle at the bottom-right of a group. Narrow a group to get columns of tiles (for example 2 across by 3 down).
+- **Reorder tiles:** drag tiles within a group or onto another group in Edit mode.
+- **Settings:** search engine, theme (Dark, Light, Catppuccin Mocha), 12 or 24 hour clock, icon size, backup reminder interval, open links in a new tab.
+- **Saving:** everything is saved in the browser (localStorage) after each change.
+- **Export / Import JSON:** Settings > Export JSON writes `startpage-config-YYYY-MM-DD.json`; Import JSON loads one. Use this to move your setup between machines. In Firefox the file goes to the browser's download folder (set it in Firefox Settings > General > Downloads).
+- **Automatic backups:** the last 30 changes are kept; restore one from Settings. Moves and resizes are saved but not added to this list.
+- **Backup reminder:** a "Backup due" button appears in the header after the configured number of days without an export (0 turns it off).
+- **Autosave file (Chrome, Edge, Arc only):** Settings > Link file writes the config to a chosen file after every edit. Not available in Firefox or Safari.
+
+## Architecture
+
+| Part | Responsibility |
+|------|-----------------|
+| `index.html` (CSS) | Themes via CSS variables, group boxes, tile grid, dialogs |
+| `index.html` (config) | `DEFAULT()` sample config, load/save to localStorage, snapshots |
+| `index.html` (render) | Builds groups and tiles, edit mode, tile drag and drop |
+| `index.html` (layout) | Group move (pointer events) and resize (ResizeObserver) persistence |
+| `index.html` (settings) | Settings dialog, JSON export/import, backups, reminder, optional autosave file |
+
+## Config format
+
+Exported JSON contains: `version`, `engine`, `theme`, `clock`, `newtab`, `backupDays`, `iconSize`, `freeLayout`, and `categories[]` (each with `id`, `name`, `tiles[]`, optional `w`, `h`, `x`, `y`). Each tile has `id`, `name`, `url`, `icon`.
+
+## Running
+
+Open `index.html` in a browser. See [CLAUDE.md](../CLAUDE.md) for project conventions.

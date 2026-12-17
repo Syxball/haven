@@ -1,0 +1,11 @@
+## 0.1.0 (2026-12-17)
+
+- Initial release: single-file startup page (`index.html`) with no server or dependencies
+- Groups of tiles with emoji, image URL or favicon icons; edit mode to add, edit, delete and drag tiles between groups
+- Groups shown in bordered boxes, freely movable (10px snap) and resizable in both directions, with Auto size and Reset layout
+- Configurable icon size (default 20px)
+- Clock, date and search bar with selectable search engine
+- Themes: Dark, Light, Catppuccin Mocha
+- Settings saved in localStorage; JSON export and import for portability
+- 30 rolling automatic backups with a restore option, a configurable "backup due" reminder (default 7 days), and an optional autosave file in Chromium browsers
+- `.gitignore` keeps personal config exports out of the repo

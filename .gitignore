@@ -1,0 +1,4 @@
+# Personal dashboard data, keep out of the repo
+startpage-config*.json
+*.config.json
+.DS_Store

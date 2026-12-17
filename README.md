@@ -1,0 +1,37 @@
+# html-startup-page
+
+A local, self-contained startup page / dashboard in the spirit of Homarr: a single `index.html` you open in your browser. Groups of bookmarks as tiles, fully customisable, with settings saved as JSON so they move easily between machines.
+
+## Key Features
+
+- Single file, no server, no build, no dependencies
+- Groups (categories) in bordered boxes: drag to move anywhere, resize both ways, tiles wrap inside
+- Tiles with emoji, image URL or favicon icons; configurable icon size (default 20px)
+- Edit mode: add, edit, delete and drag tiles between groups; add, rename and delete groups
+- Clock, date and search bar with a choice of search engine
+- Themes: Dark, Light, Catppuccin Mocha
+- Settings stored in the browser and exportable/importable as JSON
+- Safety nets: 30 rolling automatic backups, backup reminder every N days, optional autosave file (Chromium browsers only)
+
+## Documents
+
+| Document | Purpose |
+|----------|---------|
+| [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) | User-facing guide and architecture overview |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history |
+| [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) | Current release checklist |
+| [CLAUDE.md](CLAUDE.md) | Project conventions for this HTML project |
+
+Open features, bugs and improvements are tracked as [GitHub Issues](https://github.com/Syxball/html-startup-page/issues), not a TODO.md.
+
+## Running
+
+Open `index.html` in a browser (and set it as your homepage if you like). Your tiles and settings are saved in that browser; use Settings > Export JSON to move them elsewhere. Personal config exports are gitignored.
+
+## Version History
+
+| Version | Date | Author | Notes |
+|---------|------|--------|-------|
+| 0.1.0 | 2026-12-17 | Stephen | Initial release: tiles, movable/resizable groups, themes, JSON export/import, backups |
+
+_Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._

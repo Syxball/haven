@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start</title>
+<style>
+:root{--icon:20px;--bg:#0f1420;--panel:#171e2e;--panel2:#1f2840;--text:#e7ecf5;--muted:#8a96ad;--accent:#5b9dff;--ok:#38c172;--bad:#e5534b;--r:14px}
+:root[data-theme=mocha]{--bg:#1e1e2e;--panel:#181825;--panel2:#313244;--text:#cdd6f4;--muted:#a6adc8;--accent:#89b4fa;--ok:#a6e3a1;--bad:#f38ba8}
+:root[data-theme=light]{--bg:#f3f5f9;--panel:#fff;--panel2:#e8ecf4;--text:#1a2030;--muted:#6a7488;--accent:#2f6fe0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:24px 32px 8px}
+#clock{font-size:2.4rem;font-weight:600;letter-spacing:-.02em}
+#date{color:var(--muted)}
+#search{flex:1;min-width:240px;max-width:520px}
+#search input{width:100%;padding:12px 16px;border-radius:var(--r);border:1px solid transparent;background:var(--panel);color:var(--text);font-size:1rem}
+#search input:focus{outline:2px solid var(--accent)}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:var(--text);background:var(--panel2);border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+button.primary{background:var(--accent);color:#fff}
+button.danger{background:var(--bad);color:#fff}
+main{padding:8px 32px 64px}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h2 .tools{display:none;gap:4px;margin-left:8px}
+body.edit h2 .tools{display:flex}
+h2 .tools{flex-wrap:wrap}
+h2 .tools button{padding:2px 8px;font-size:.75rem;white-space:nowrap}
+.cat{background:var(--panel);border:1px solid var(--panel2);border-radius:var(--r);padding:16px 18px 18px;margin:0;width:380px;max-width:100%;min-width:160px;min-height:90px;overflow:auto;flex:0 0 auto}
+body.edit .cat{resize:both}
+#main{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;position:relative}
+#main.free{display:block}
+#main.free .cat{position:absolute;max-width:none}
+#main.free h2 .tools button[title^=Move]{display:none}
+body.edit .cat h2{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+body.edit .cat h2 .tools button{cursor:pointer}
+.cat.moving{box-shadow:0 10px 30px #0008;opacity:.92}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--icon) * 2 + 60px),1fr));gap:12px;min-height:20px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;background:var(--bg);border-radius:var(--r);text-decoration:none;color:var(--text);text-align:center;transition:transform .12s,background .12s}
+.tile:hover{transform:translateY(-2px);background:var(--panel2)}
+.tile .ico{width:var(--icon);height:var(--icon);display:grid;place-items:center;font-size:calc(var(--icon) * .75);border-radius:calc(var(--icon) * .2);overflow:hidden}
+.tile .ico img{width:100%;height:100%;object-fit:contain}
+.tile .name{font-size:.9rem;font-weight:500;word-break:break-word}
+body.edit .tile{cursor:grab;outline:1px dashed var(--muted)}
+.tile.drag{opacity:.4}
+.tile .del{display:none;position:absolute;bottom:4px;right:4px;padding:0 7px;font-size:.8rem;background:var(--bad);color:#fff}
+body.edit .tile .del{display:block}
+.add{display:none;align-items:center;justify-content:center;min-height:64px;border:2px dashed var(--muted);border-radius:var(--r);color:var(--muted);background:none}
+body.edit .add{display:flex}
+#addcat,#autoLayout{display:none;margin-top:24px}
+body.edit #addcat,body.edit #autoLayout{display:inline-block}
+dialog{border:0;border-radius:var(--r);background:var(--panel);color:var(--text);padding:22px;width:min(420px,92vw)}
+dialog::backdrop{background:#0008}
+dialog label{display:block;margin:10px 0 4px;color:var(--muted);font-size:.85rem}
+dialog input,dialog select{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--panel2);background:var(--bg);color:var(--text);font:inherit}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.chk{display:flex!important;gap:8px;align-items:center}
+.chk input{width:auto}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div><div id="clock"></div><div id="date"></div></div>
+  <form id="search"><input id="q" placeholder="Search..." autocomplete="off" autofocus></form>
+  <div class="bar">
+    <button id="backupBtn" class="primary" hidden>Backup due</button>
+    <button id="resumeBtn" class="primary" hidden>Resume autosave</button>
+    <button id="editBtn">Edit</button>
+    <button id="setBtn">Settings</button>
+  </div>
+</header>
+<main id="main"></main>
+<main><button id="addcat">+ Add category</button> <button id="autoLayout">Reset layout</button></main>
+
+<dialog id="tileDlg"><form method="dialog" id="tileForm">
+  <h3 id="tileTitle">Tile</h3>
+  <label>Name</label><input name="name" required>
+  <label>URL</label><input name="url" placeholder="http://192.168.1.10:8080" required>
+  <label>Icon (emoji, image URL, or blank for favicon)</label><input name="icon">
+  <div class="row"><button value="cancel" type="button" data-close>Cancel</button><button class="primary" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="setDlg"><form method="dialog" id="setForm">
+  <h3>Settings</h3>
+  <label>Search engine</label>
+  <select name="engine">
+    <option value="https://www.google.com/search?q=">Google</option>
+    <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+    <option value="https://www.bing.com/search?q=">Bing</option>
+    <option value="https://search.brave.com/search?q=">Brave</option>
+  </select>
+  <label>Theme</label>
+  <select name="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="mocha">Catppuccin Mocha</option></select>
+  <label>Clock</label>
+  <select name="clock"><option value="24">24 hour</option><option value="12">12 hour</option></select>
+  <label>Icon size: <span id="icoVal"></span>px</label>
+  <input type="range" name="iconSize" min="12" max="64" step="2">
+  <label>Backup reminder every N days (0 = off)</label>
+  <input type="number" name="backupDays" min="0" max="365">
+  <div id="lastExp" style="color:var(--muted);font-size:.85rem;margin-top:6px"></div>
+  <label class="chk"><input type="checkbox" name="newtab"> Open links in new tab</label>
+  <hr style="border:0;border-top:1px solid var(--panel2);margin:16px 0">
+  <div class="bar">
+    <button type="button" id="exportBtn">Export JSON</button>
+    <button type="button" id="importBtn">Import JSON</button>
+    <button type="button" id="resetBtn" class="danger">Reset</button>
+  </div>
+  <label>Autosave file (written after every edit)</label>
+  <div class="bar"><button type="button" id="linkBtn">Link file</button><button type="button" id="unlinkBtn">Unlink</button></div>
+  <div id="linkInfo" style="color:var(--muted);font-size:.85rem;margin-top:6px"></div>
+  <label>Restore automatic backup (last 30 changes)</label>
+  <select id="bkSel"></select>
+  <div class="bar" style="margin-top:8px"><button type="button" id="restoreBtn">Restore</button></div>
+  <div class="row"><button class="primary" value="ok">Done</button></div>
+  <input type="file" id="file" accept="application/json,.json" hidden>
+</form></dialog>
+<div id="toast"></div>
+
+<script>
+const KEY = 'startpage.config.v1';
+const uid = () => Math.random().toString(36).slice(2, 9);
+const DEFAULT = () => ({
+  version: 1,
+  engine: 'https://www.google.com/search?q=',
+  theme: 'dark', clock: '24', newtab: false, backupDays: 7, iconSize: 20, freeLayout: false,
+  categories: [
+    { id: uid(), name: 'Home', tiles: [
+      { id: uid(), name: 'UniFi', url: 'https://unifi.ui.com', icon: '📡' },
+      { id: uid(), name: 'Synology', url: 'http://synology.local:5000', icon: '🗄️' }
+    ]},
+    { id: uid(), name: 'Tools', tiles: [
+      { id: uid(), name: 'GitHub', url: 'https://github.com', icon: '' },
+      { id: uid(), name: 'AWS Console', url: 'https://console.aws.amazon.com', icon: '☁️' }
+    ]}
+  ]
+});
+
+let cfg = load();
+let editing = false;
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  kids.forEach(k => e.append(k));
+  return e;
+};
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    if (raw && Array.isArray(raw.categories)) return Object.assign(DEFAULT(), raw);
+  } catch (e) {}
+  return DEFAULT();
+}
+const BKEY = 'startpage.backups.v1';
+let linked = null, saveTimer = null;
+function save(noSnap) {
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (noSnap !== true) snapshot();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(writeLinked, 300);
+}
+function snapshot() {
+  try {
+    const list = JSON.parse(localStorage.getItem(BKEY)) || [];
+    const cur = JSON.stringify(cfg);
+    if (list.length && JSON.stringify(list[0].cfg) === cur) return;
+    list.unshift({ t: Date.now(), cfg: JSON.parse(cur) });
+    localStorage.setItem(BKEY, JSON.stringify(list.slice(0, 30)));
+  } catch (e) {}
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
+
+/* ---------- clock ---------- */
+function tick() {
+  const d = new Date();
+  $('#clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: cfg.clock === '12' });
+  $('#date').textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+setInterval(tick, 1000);
+
+/* ---------- search ---------- */
+$('#search').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('#q').value.trim();
+  if (!q) return;
+  const isUrl = /^(https?:\/\/|[\w-]+(\.[\w-]+)+(:\d+)?(\/|$))/.test(q);
+  location.href = isUrl ? (/^https?:/.test(q) ? q : 'http://' + q) : cfg.engine + encodeURIComponent(q);
+});
+
+/* ---------- render ---------- */
+function applyMode() {
+  document.documentElement.dataset.theme = cfg.theme;
+  document.documentElement.style.setProperty('--icon', (cfg.iconSize || 20) + 'px');
+  document.body.classList.toggle('edit', editing);
+  $('#editBtn').textContent = editing ? 'Done' : 'Edit';
+  $('#editBtn').classList.toggle('primary', editing);
+}
+
+function iconNode(t) {
+  const box = el('div', { className: 'ico' });
+  const fallback = () => { box.textContent = (t.name || '?')[0].toUpperCase(); };
+  let src = '';
+  if (/^(https?:|data:|\/|\.\/)/.test(t.icon || '')) src = t.icon;
+  else if (t.icon) { box.textContent = t.icon; return box; }
+  else { try { src = new URL(t.url).origin + '/favicon.ico'; } catch (e) {} }
+  if (!src) { fallback(); return box; }
+  const img = el('img', { src, alt: '', loading: 'lazy' });
+  img.onerror = () => { img.remove(); fallback(); };
+  box.append(img);
+  return box;
+}
+
+function tileNode(cat, t) {
+  const a = el('a', { className: 'tile', href: t.url, draggable: editing });
+  if (cfg.newtab) { a.target = '_blank'; a.rel = 'noopener'; }
+  a.dataset.id = t.id;
+  a.append(iconNode(t), el('div', { className: 'name', textContent: t.name }));
+  const del = el('button', { className: 'del', textContent: '×', title: 'Delete' });
+  del.onclick = e => { e.preventDefault(); e.stopPropagation(); cat.tiles = cat.tiles.filter(x => x.id !== t.id); save(); render(); };
+  a.append(del);
+  a.addEventListener('click', e => { if (editing) { e.preventDefault(); openTile(cat, t); } });
+  a.addEventListener('dragstart', e => { dragged = { catId: cat.id, id: t.id }; a.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
+  a.addEventListener('dragend', () => a.classList.remove('drag'));
+  a.addEventListener('dragover', e => { if (editing && dragged) e.preventDefault(); });
+  a.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); dropOn(cat.id, t.id); });
+  return a;
+}
+
+let dragged = null;
+function dropOn(toCatId, beforeId) {
+  if (!dragged) return;
+  const from = cfg.categories.find(c => c.id === dragged.catId);
+  const to = cfg.categories.find(c => c.id === toCatId);
+  const idx = from.tiles.findIndex(t => t.id === dragged.id);
+  const [tile] = from.tiles.splice(idx, 1);
+  let at = beforeId ? to.tiles.findIndex(t => t.id === beforeId) : to.tiles.length;
+  if (at < 0) at = to.tiles.length;
+  to.tiles.splice(at, 0, tile);
+  dragged = null; save(); render();
+}
+
+/* ---------- movable groups ---------- */
+function fitCanvas() {
+  const m = $('#main');
+  if (!cfg.freeLayout) { m.style.height = ''; return; }
+  let b = 0;
+  m.querySelectorAll('.cat').forEach(s => { b = Math.max(b, s.offsetTop + s.offsetHeight); });
+  m.style.height = (b + 80) + 'px';
+}
+let mv = null, zTop = 10;
+document.addEventListener('pointerdown', e => {
+  if (!editing || e.button !== 0) return;
+  const h = e.target.closest && e.target.closest('h2');
+  if (!h || e.target.closest('.tools')) return;
+  const sec = h.closest('.cat');
+  if (!sec || !sec._cat) return;
+  const main = $('#main');
+  if (!cfg.freeLayout) {
+    const secs = [...main.querySelectorAll('.cat')];
+    const pos = secs.map(x => [x.offsetLeft, x.offsetTop, x.offsetWidth]);
+    main.classList.add('free');
+    secs.forEach((x, i) => {
+      const c = x._cat;
+      c.x = pos[i][0]; c.y = pos[i][1];
+      if (!c.w) c.w = pos[i][2];
+      x.style.left = c.x + 'px'; x.style.top = c.y + 'px'; x.style.width = c.w + 'px';
+    });
+    cfg.freeLayout = true;
+  }
+  mv = { sec, sx: e.clientX, sy: e.clientY, ox: sec._cat.x || 0, oy: sec._cat.y || 0 };
+  sec.classList.add('moving');
+  sec.style.zIndex = ++zTop;
+  try { h.setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!mv) return;
+  const c = mv.sec._cat;
+  c.x = Math.max(0, Math.round((mv.ox + e.clientX - mv.sx) / 10) * 10);
+  c.y = Math.max(0, Math.round((mv.oy + e.clientY - mv.sy) / 10) * 10);
+  mv.sec.style.left = c.x + 'px'; mv.sec.style.top = c.y + 'px';
+});
+const endMove = () => {
+  if (!mv) return;
+  mv.sec.classList.remove('moving');
+  mv = null;
+  save(true); fitCanvas();
+};
+document.addEventListener('pointerup', endMove);
+document.addEventListener('pointercancel', endMove);
+
+/* ---------- resizable groups ---------- */
+let btnDown = false, rsTimer = null;
+const lastSize = new WeakMap(), pending = new Set();
+addEventListener('mousedown', () => { btnDown = true; }, true);
+addEventListener('mouseup', () => { btnDown = false; }, true);
+addEventListener('mousemove', e => { if (!e.buttons) btnDown = false; }, true);
+const ro = new ResizeObserver(entries => {
+  fitCanvas();
+  for (const en of entries) {
+    const t = en.target, now = [t.offsetWidth, t.offsetHeight], prev = lastSize.get(t);
+    if (editing && btnDown && prev && (Math.abs(now[0] - prev[0]) > 1 || Math.abs(now[1] - prev[1]) > 1)) pending.add(t);
+    if (!prev || !prev[0] || !prev[1] || pending.has(t)) lastSize.set(t, now);
+  }
+  if (!pending.size) return;
+  clearTimeout(rsTimer);
+  rsTimer = setTimeout(() => {
+    pending.forEach(t => {
+      if (!t._cat) return;
+      t._cat.w = Math.round(t.offsetWidth);
+      t._cat.h = Math.round(t.offsetHeight);
+      lastSize.set(t, [t._cat.w, t._cat.h]);
+    });
+    pending.clear();
+    save(true);
+    fitCanvas();
+  }, 300);
+});
+
+function render() {
+  applyMode();
+  tick();
+  const main = $('#main');
+  ro.disconnect();
+  main.replaceChildren();
+  cfg.categories.forEach((cat, i) => {
+    const h = el('h2', {}, cat.name);
+    const tools = el('span', { className: 'tools' });
+    const mk = (label, title, fn) => { const b = el('button', { textContent: label, title }); b.onclick = fn; return b; };
+    tools.append(
+      mk('↑', 'Move up', () => moveCat(i, -1)),
+      mk('↓', 'Move down', () => moveCat(i, 1)),
+      mk('Auto size', 'Reset to automatic size', () => { delete cat.w; delete cat.h; save(true); render(); }),
+      mk('Rename', 'Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
+      mk('Delete', 'Delete', () => { if (confirm('Delete "' + cat.name + '" and its tiles?')) { cfg.categories.splice(i, 1); save(); render(); } })
+    );
+    h.append(tools);
+    const grid = el('div', { className: 'grid' });
+    grid.addEventListener('dragover', e => { if (editing && dragged) e.preventDefault(); });
+    grid.addEventListener('drop', e => { e.preventDefault(); dropOn(cat.id, null); });
+    cat.tiles.forEach(t => grid.append(tileNode(cat, t)));
+    const add = el('button', { className: 'add', textContent: '+ Add tile' });
+    add.onclick = () => openTile(cat, null);
+    grid.append(add);
+    const sec = el('section', { className: 'cat' }, h, grid);
+    sec._cat = cat;
+    if (cat.w) sec.style.width = cat.w + 'px';
+    if (cat.h) sec.style.height = cat.h + 'px';
+    if (cfg.freeLayout) { sec.style.left = (cat.x || 0) + 'px'; sec.style.top = (cat.y || 0) + 'px'; }
+    lastSize.set(sec, [cat.w || 0, cat.h || 0]);
+    ro.observe(sec);
+    main.append(sec);
+  });
+  main.classList.toggle('free', !!cfg.freeLayout);
+  fitCanvas();
+  checkBackupDue();
+}
+function moveCat(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= cfg.categories.length) return;
+  [cfg.categories[i], cfg.categories[j]] = [cfg.categories[j], cfg.categories[i]];
+  save(); render();
+}
+
+/* ---------- tile dialog ---------- */
+function openTile(cat, t) {
+  const f = $('#tileForm');
+  $('#tileTitle').textContent = t ? 'Edit tile' : 'New tile';
+  f.name.value = t ? t.name : '';
+  f.url.value = t ? t.url : '';
+  f.icon.value = t ? t.icon : '';
+  const dlg = $('#tileDlg');
+  dlg.returnValue = '';
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'ok') return;
+    let url = f.url.value.trim();
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
+    const data = { name: f.name.value.trim(), url, icon: f.icon.value.trim() };
+    if (t) Object.assign(t, data); else cat.tiles.push({ id: uid(), ...data });
+    save(); render();
+  };
+  dlg.showModal();
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close('cancel'));
+
+/* ---------- settings + JSON ---------- */
+$('#editBtn').onclick = () => { editing = !editing; render(); };
+$('#addcat').onclick = () => {
+  const n = prompt('Category name');
+  if (!n) return;
+  const c = { id: uid(), name: n, tiles: [] };
+  if (cfg.freeLayout) {
+    let b = 0;
+    document.querySelectorAll('#main .cat').forEach(x => { b = Math.max(b, x.offsetTop + x.offsetHeight); });
+    c.x = 32; c.y = Math.ceil((b + 20) / 10) * 10;
+  }
+  cfg.categories.push(c); save(); render();
+};
+$('#autoLayout').onclick = () => {
+  if (!confirm('Reset group positions to automatic layout? Sizes are kept.')) return;
+  cfg.freeLayout = false;
+  cfg.categories.forEach(c => { delete c.x; delete c.y; });
+  save(true); render();
+};
+$('#setBtn').onclick = () => {
+  const f = $('#setForm');
+  f.engine.value = cfg.engine; f.theme.value = cfg.theme; f.clock.value = cfg.clock;
+  f.newtab.checked = !!cfg.newtab; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
+  lastExpText(); fillBackups(); linkInfo();
+  $('#setDlg').showModal();
+};
+$('#setForm').addEventListener('input', e => {
+  if (e.target.name !== 'iconSize') return;
+  $('#icoVal').textContent = e.target.value;
+  document.documentElement.style.setProperty('--icon', e.target.value + 'px');
+});
+$('#setForm').addEventListener('change', () => {
+  const f = $('#setForm');
+  cfg.engine = f.engine.value; cfg.theme = f.theme.value; cfg.clock = f.clock.value;
+  cfg.newtab = f.newtab.checked;
+  cfg.iconSize = +f.iconSize.value || 20; $('#icoVal').textContent = cfg.iconSize;
+  cfg.backupDays = Math.max(0, parseInt(f.backupDays.value, 10) || 0);
+  save(); render();
+});
+$('#exportBtn').onclick = doExport;
+$('#importBtn').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || !Array.isArray(data.categories)) throw new Error('bad shape');
+    data.categories.forEach(c => { c.id = c.id || uid(); c.tiles = (c.tiles || []).map(t => ({ id: t.id || uid(), name: t.name || 'Untitled', url: t.url || '#', icon: t.icon || '' })); });
+    cfg = Object.assign(DEFAULT(), data); delete cfg.status;
+    save(); render(); toast('Imported');
+  } catch (err) { toast('Invalid JSON config'); }
+  e.target.value = '';
+};
+$('#resetBtn').onclick = () => { if (confirm('Reset everything to defaults?')) { cfg = DEFAULT(); save(); render(); } };
+
+/* ---------- autosave file (File System Access API) + backups ---------- */
+const canLink = 'showSaveFilePicker' in window;
+const idb = (mode, fn) => new Promise((res, rej) => {
+  const r = indexedDB.open('startpage', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onerror = () => rej(r.error);
+  r.onsuccess = () => {
+    const tx = r.result.transaction('kv', mode);
+    const out = fn(tx.objectStore('kv'));
+    tx.oncomplete = () => res(out.result);
+    tx.onerror = () => rej(tx.error);
+  };
+});
+async function hasPerm() { return linked && (await linked.queryPermission({ mode: 'readwrite' })) === 'granted'; }
+async function checkPerm() { $('#resumeBtn').hidden = !(linked && !(await hasPerm())); }
+async function writeLinked() {
+  if (!linked) return;
+  try {
+    if (!(await hasPerm())) return checkPerm();
+    const w = await linked.createWritable();
+    await w.write(JSON.stringify(cfg, null, 2));
+    await w.close();
+  } catch (e) { toast('Autosave file write failed'); }
+}
+function linkInfo() {
+  const i = $('#linkInfo');
+  if (!canLink) {
+    i.textContent = 'File autosave needs Chrome, Edge or Arc. Elsewhere, use Export JSON. Automatic backups still work.';
+    $('#linkBtn').disabled = $('#unlinkBtn').disabled = true;
+    return;
+  }
+  i.textContent = linked ? 'Linked: ' + linked.name : 'Not linked';
+}
+$('#linkBtn').onclick = async () => {
+  try {
+    const h = await showSaveFilePicker({ suggestedName: 'startpage-config.json', types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
+    linked = h;
+    await idb('readwrite', s => s.put(h, 'handle'));
+    await writeLinked();
+    toast('Autosave linked');
+  } catch (e) {}
+  linkInfo(); checkPerm();
+};
+$('#unlinkBtn').onclick = async () => {
+  linked = null;
+  try { await idb('readwrite', s => s.delete('handle')); } catch (e) {}
+  linkInfo(); checkPerm();
+};
+$('#resumeBtn').onclick = async () => {
+  try { if ((await linked.requestPermission({ mode: 'readwrite' })) === 'granted') await writeLinked(); } catch (e) {}
+  checkPerm();
+};
+async function initLink() {
+  if (!canLink) return;
+  try { linked = (await idb('readonly', s => s.get('handle'))) || null; } catch (e) {}
+  if (linked) { await writeLinked(); checkPerm(); }
+}
+function getBackups() { try { return JSON.parse(localStorage.getItem(BKEY)) || []; } catch (e) { return []; } }
+function fillBackups() {
+  const sel = $('#bkSel');
+  sel.replaceChildren();
+  const list = getBackups();
+  list.forEach((b, i) => {
+    const n = b.cfg.categories.reduce((a, c) => a + c.tiles.length, 0);
+    sel.append(el('option', { value: i, textContent: new Date(b.t).toLocaleString() + ' (' + n + ' tiles)' }));
+  });
+  if (!list.length) sel.append(el('option', { textContent: 'No backups yet' }));
+}
+$('#restoreBtn').onclick = () => {
+  const b = getBackups()[$('#bkSel').value];
+  if (!b || !confirm('Restore this backup? Your current state stays in the backup list.')) return;
+  cfg = Object.assign(DEFAULT(), b.cfg);
+  save(); render(); fillBackups(); toast('Restored');
+};
+
+/* ---------- export + backup reminder ---------- */
+const LKEY = 'startpage.lastExport', FKEY = 'startpage.firstSeen';
+const lsGet = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+if (!lsGet(FKEY)) lsSet(FKEY, Date.now());
+function checkBackupDue() {
+  const b = $('#backupBtn'), d = cfg.backupDays;
+  if (!d) { b.hidden = true; return; }
+  const days = Math.floor((Date.now() - (lsGet(LKEY) || lsGet(FKEY))) / 864e5);
+  b.hidden = days < d;
+  b.textContent = 'Backup due (' + days + 'd)';
+}
+function lastExpText() {
+  const t = lsGet(LKEY);
+  $('#lastExp').textContent = t ? 'Last exported: ' + new Date(t).toLocaleDateString() : 'Never exported';
+}
+async function doExport() {
+  const name = 'startpage-config-' + new Date().toISOString().slice(0, 10) + '.json';
+  const text = JSON.stringify(cfg, null, 2);
+  try {
+    if ('showSaveFilePicker' in window) {
+      const h = await showSaveFilePicker({ suggestedName: name, startIn: 'documents', types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
+      const w = await h.createWritable();
+      await w.write(text);
+      await w.close();
+    } else {
+      const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name });
+      a.click(); URL.revokeObjectURL(a.href);
+    }
+    lsSet(LKEY, Date.now());
+    toast('Exported ' + name);
+    lastExpText(); checkBackupDue();
+  } catch (e) { /* cancelled */ }
+}
+$('#backupBtn').onclick = doExport;
+setInterval(checkBackupDue, 3600000);
+
+render();
+initLink();
+</script>
+</body>
+</html>
