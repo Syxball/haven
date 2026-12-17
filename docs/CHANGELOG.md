@@ -1,3 +1,7 @@
+## 0.1.1 (2026-12-17)
+
+- Add a default favicon (🏠) for the page's own browser tab, via inline SVG data URI — no external file, no network call
+
 ## 0.1.0 (2026-12-17)
 
 - Initial release: single-file startup page (`index.html`) with no server or dependencies

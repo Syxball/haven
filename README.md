@@ -33,5 +33,6 @@ Open `index.html` in a browser (and set it as your homepage if you like). Your t
 | Version | Date | Author | Notes |
 |---------|------|--------|-------|
 | 0.1.0 | 2026-12-17 | Stephen | Initial release: tiles, movable/resizable groups, themes, JSON export/import, backups |
+| 0.1.1 | 2026-12-17 | Stephen | Add default favicon for the page's own browser tab |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._
