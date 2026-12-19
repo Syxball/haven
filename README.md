@@ -37,5 +37,6 @@ Open `index.html` in a browser (and set it as your homepage if you like). Your t
 | 0.2.0 | 2026-12-17 | Stephen | Smarter tile-icon fallback chain; known-app icon picker in the tile editor |
 | 0.3.0 | 2026-12-19 | Stephen | Scratchpad for holding links separate from groups: add/remove/reorder, promote to a tile, included in JSON export/import |
 | 0.3.1 | 2026-12-19 | Stephen | Add a setting to open search bar results in a new tab, independent of the tiles' new-tab setting |
+| 0.4.0 | 2026-12-19 | Stephen | Multiple tabs/pages (e.g. Work, Personal, School), each with its own groups and layout; old single-page configs auto-migrate into one "Home" tab |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._

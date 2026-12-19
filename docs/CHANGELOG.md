@@ -1,3 +1,11 @@
+## 0.4.0 (2026-12-19)
+
+- Add multiple tabs/pages (e.g. Work, Personal, School): each tab has its own groups, tiles and free-layout state, switchable from a tab bar under the header
+- Tab bar supports add, rename, delete and reorder (left/right) in edit mode
+- Config format bumped to v2: `cfg.categories`/`cfg.freeLayout` moved under `cfg.tabs[].categories`/`cfg.tabs[].freeLayout`, with `cfg.activeTab` tracking the current one
+- Old single-page configs (localStorage, JSON import, and automatic backups) auto-migrate into a single "Home" tab on load — no data loss, no manual steps
+- Scratchpad and global settings (theme, search engine, icon size, etc.) stay shared across all tabs (closes #3)
+
 ## 0.3.1 (2026-12-19)
 
 - Add a "Open search bar results in new tab" setting, independent of the tiles' "Open links in new tab" setting (closes #1)

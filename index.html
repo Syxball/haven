@@ -71,6 +71,14 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .scratch-row .info .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scratch-row .info .u{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scratch-row button{padding:3px 8px;font-size:.75rem;flex:0 0 auto}
+#tabbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 32px 14px}
+.tabbtn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;background:var(--panel2);color:var(--muted);font-weight:500;border:0;cursor:pointer;font:inherit}
+.tabbtn.active{background:var(--accent);color:#fff}
+.tabbtn .tools{display:none;gap:2px}
+body.edit .tabbtn .tools{display:flex}
+.tabbtn .tools button{padding:1px 6px;font-size:.7rem}
+#addTab{display:none;padding:7px 14px;border-radius:10px;background:none;border:1px dashed var(--muted);color:var(--muted)}
+body.edit #addTab{display:inline-flex}
 </style>
 </head>
 <body>
@@ -85,6 +93,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
     <button id="setBtn">Settings</button>
   </div>
 </header>
+<nav id="tabbar"></nav>
 <main id="main"></main>
 <main><button id="addcat">+ Add category</button> <button id="autoLayout">Reset layout</button></main>
 
@@ -147,22 +156,40 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 <script>
 const KEY = 'startpage.config.v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
-const DEFAULT = () => ({
-  version: 1,
-  engine: 'https://www.google.com/search?q=',
-  theme: 'dark', clock: '24', newtab: false, searchNewtab: false, backupDays: 7, iconSize: 20, freeLayout: false,
-  scratchpad: [],
-  categories: [
-    { id: uid(), name: 'Home', tiles: [
-      { id: uid(), name: 'UniFi', url: 'https://unifi.ui.com', icon: '📡' },
-      { id: uid(), name: 'Synology', url: 'http://synology.local:5000', icon: '🗄️' }
-    ]},
-    { id: uid(), name: 'Tools', tiles: [
-      { id: uid(), name: 'GitHub', url: 'https://github.com', icon: '' },
-      { id: uid(), name: 'AWS Console', url: 'https://console.aws.amazon.com', icon: '☁️' }
-    ]}
-  ]
-});
+const DEFAULT = () => {
+  const home = {
+    id: uid(), name: 'Home', freeLayout: false,
+    categories: [
+      { id: uid(), name: 'Home', tiles: [
+        { id: uid(), name: 'UniFi', url: 'https://unifi.ui.com', icon: '📡' },
+        { id: uid(), name: 'Synology', url: 'http://synology.local:5000', icon: '🗄️' }
+      ]},
+      { id: uid(), name: 'Tools', tiles: [
+        { id: uid(), name: 'GitHub', url: 'https://github.com', icon: '' },
+        { id: uid(), name: 'AWS Console', url: 'https://console.aws.amazon.com', icon: '☁️' }
+      ]}
+    ]
+  };
+  return {
+    version: 2,
+    engine: 'https://www.google.com/search?q=',
+    theme: 'dark', clock: '24', newtab: false, searchNewtab: false, backupDays: 7, iconSize: 20,
+    scratchpad: [],
+    activeTab: home.id,
+    tabs: [home]
+  };
+};
+/* v1 configs had a single top-level categories[]/freeLayout; wrap them into one "Home" tab. */
+function migrateConfig(data) {
+  if (!Array.isArray(data.tabs)) {
+    const tab = { id: uid(), name: 'Home', freeLayout: !!data.freeLayout, categories: Array.isArray(data.categories) ? data.categories : [] };
+    data.tabs = [tab];
+    data.activeTab = tab.id;
+    delete data.categories;
+    delete data.freeLayout;
+  }
+  return data;
+}
 
 let cfg = load();
 let editing = false;
@@ -208,10 +235,14 @@ knownIconSel.onchange = () => {
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
-    if (raw && Array.isArray(raw.categories)) return Object.assign(DEFAULT(), raw);
+    if (raw && (Array.isArray(raw.categories) || Array.isArray(raw.tabs))) {
+      migrateConfig(raw);
+      return Object.assign(DEFAULT(), raw);
+    }
   } catch (e) {}
   return DEFAULT();
 }
+function activeTab() { return cfg.tabs.find(t => t.id === cfg.activeTab) || cfg.tabs[0]; }
 const BKEY = 'startpage.backups.v1';
 let linked = null, saveTimer = null;
 function save(noSnap) {
@@ -313,8 +344,8 @@ function tileNode(cat, t) {
 let dragged = null;
 function dropOn(toCatId, beforeId) {
   if (!dragged) return;
-  const from = cfg.categories.find(c => c.id === dragged.catId);
-  const to = cfg.categories.find(c => c.id === toCatId);
+  const from = activeTab().categories.find(c => c.id === dragged.catId);
+  const to = activeTab().categories.find(c => c.id === toCatId);
   const idx = from.tiles.findIndex(t => t.id === dragged.id);
   const [tile] = from.tiles.splice(idx, 1);
   let at = beforeId ? to.tiles.findIndex(t => t.id === beforeId) : to.tiles.length;
@@ -326,7 +357,7 @@ function dropOn(toCatId, beforeId) {
 /* ---------- movable groups ---------- */
 function fitCanvas() {
   const m = $('#main');
-  if (!cfg.freeLayout) { m.style.height = ''; return; }
+  if (!activeTab().freeLayout) { m.style.height = ''; return; }
   let b = 0;
   m.querySelectorAll('.cat').forEach(s => { b = Math.max(b, s.offsetTop + s.offsetHeight); });
   m.style.height = (b + 80) + 'px';
@@ -339,7 +370,7 @@ document.addEventListener('pointerdown', e => {
   const sec = h.closest('.cat');
   if (!sec || !sec._cat) return;
   const main = $('#main');
-  if (!cfg.freeLayout) {
+  if (!activeTab().freeLayout) {
     const secs = [...main.querySelectorAll('.cat')];
     const pos = secs.map(x => [x.offsetLeft, x.offsetTop, x.offsetWidth]);
     main.classList.add('free');
@@ -349,7 +380,7 @@ document.addEventListener('pointerdown', e => {
       if (!c.w) c.w = pos[i][2];
       x.style.left = c.x + 'px'; x.style.top = c.y + 'px'; x.style.width = c.w + 'px';
     });
-    cfg.freeLayout = true;
+    activeTab().freeLayout = true;
   }
   mv = { sec, sx: e.clientX, sy: e.clientY, ox: sec._cat.x || 0, oy: sec._cat.y || 0 };
   sec.classList.add('moving');
@@ -404,10 +435,12 @@ const ro = new ResizeObserver(entries => {
 function render() {
   applyMode();
   tick();
+  renderTabs();
+  const tab = activeTab();
   const main = $('#main');
   ro.disconnect();
   main.replaceChildren();
-  cfg.categories.forEach((cat, i) => {
+  tab.categories.forEach((cat, i) => {
     const h = el('h2', {}, cat.name);
     const tools = el('span', { className: 'tools' });
     const mk = (label, title, fn) => { const b = el('button', { textContent: label, title }); b.onclick = fn; return b; };
@@ -416,7 +449,7 @@ function render() {
       mk('↓', 'Move down', () => moveCat(i, 1)),
       mk('Auto size', 'Reset to automatic size', () => { delete cat.w; delete cat.h; save(true); render(); }),
       mk('Rename', 'Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
-      mk('Delete', 'Delete', () => { if (confirm('Delete "' + cat.name + '" and its tiles?')) { cfg.categories.splice(i, 1); save(); render(); } })
+      mk('Delete', 'Delete', () => { if (confirm('Delete "' + cat.name + '" and its tiles?')) { tab.categories.splice(i, 1); save(); render(); } })
     );
     h.append(tools);
     const grid = el('div', { className: 'grid' });
@@ -430,19 +463,61 @@ function render() {
     sec._cat = cat;
     if (cat.w) sec.style.width = cat.w + 'px';
     if (cat.h) sec.style.height = cat.h + 'px';
-    if (cfg.freeLayout) { sec.style.left = (cat.x || 0) + 'px'; sec.style.top = (cat.y || 0) + 'px'; }
+    if (tab.freeLayout) { sec.style.left = (cat.x || 0) + 'px'; sec.style.top = (cat.y || 0) + 'px'; }
     lastSize.set(sec, [cat.w || 0, cat.h || 0]);
     ro.observe(sec);
     main.append(sec);
   });
-  main.classList.toggle('free', !!cfg.freeLayout);
+  main.classList.toggle('free', !!tab.freeLayout);
   fitCanvas();
   checkBackupDue();
 }
 function moveCat(i, d) {
+  const cats = activeTab().categories;
   const j = i + d;
-  if (j < 0 || j >= cfg.categories.length) return;
-  [cfg.categories[i], cfg.categories[j]] = [cfg.categories[j], cfg.categories[i]];
+  if (j < 0 || j >= cats.length) return;
+  [cats[i], cats[j]] = [cats[j], cats[i]];
+  save(); render();
+}
+
+/* ---------- tabs ---------- */
+function renderTabs() {
+  const bar = $('#tabbar');
+  bar.replaceChildren();
+  cfg.tabs.forEach((tab, i) => {
+    const btn = el('div', { className: 'tabbtn' + (tab.id === cfg.activeTab ? ' active' : ''), textContent: tab.name });
+    btn.onclick = e => { if (e.target.closest('button')) return; cfg.activeTab = tab.id; save(true); render(); };
+    const tools = el('span', { className: 'tools' });
+    const mk = (label, title, fn) => { const b = el('button', { textContent: label, title }); b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
+    tools.append(
+      mk('←', 'Move left', () => moveTab(i, -1)),
+      mk('→', 'Move right', () => moveTab(i, 1)),
+      mk('✎', 'Rename', () => { const n = prompt('Tab name', tab.name); if (n) { tab.name = n; save(); render(); } }),
+      mk('×', 'Delete tab', () => {
+        if (cfg.tabs.length <= 1) { toast('Must have at least one tab'); return; }
+        if (!confirm('Delete tab "' + tab.name + '" and everything in it?')) return;
+        const idx = cfg.tabs.indexOf(tab);
+        cfg.tabs.splice(idx, 1);
+        if (cfg.activeTab === tab.id) cfg.activeTab = cfg.tabs[0].id;
+        save(); render();
+      })
+    );
+    btn.append(tools);
+    bar.append(btn);
+  });
+  const add = el('button', { id: 'addTab', textContent: '+ Tab' });
+  add.onclick = () => {
+    const n = prompt('Tab name');
+    if (!n) return;
+    const t = { id: uid(), name: n, freeLayout: false, categories: [] };
+    cfg.tabs.push(t); cfg.activeTab = t.id; save(); render();
+  };
+  bar.append(add);
+}
+function moveTab(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= cfg.tabs.length) return;
+  [cfg.tabs[i], cfg.tabs[j]] = [cfg.tabs[j], cfg.tabs[i]];
   save(); render();
 }
 
@@ -484,11 +559,12 @@ function renderScratch() {
 }
 function promoteScratch(i) {
   const s = cfg.scratchpad[i];
-  if (!cfg.categories.length) { toast('Create a group first'); return; }
-  const names = cfg.categories.map(c => c.name).join(', ');
-  const catName = cfg.categories.length === 1 ? cfg.categories[0].name : prompt('Add to which group?\n' + names, cfg.categories[0].name);
+  const cats = activeTab().categories;
+  if (!cats.length) { toast('Create a group first'); return; }
+  const names = cats.map(c => c.name).join(', ');
+  const catName = cats.length === 1 ? cats[0].name : prompt('Add to which group in the current tab?\n' + names, cats[0].name);
   if (!catName) return;
-  const cat = cfg.categories.find(c => c.name.toLowerCase() === catName.trim().toLowerCase());
+  const cat = cats.find(c => c.name.toLowerCase() === catName.trim().toLowerCase());
   if (!cat) { toast('No group named "' + catName + '"'); return; }
   cat.tiles.push({ id: uid(), name: s.name || s.url, url: s.url, icon: s.icon || '' });
   cfg.scratchpad.splice(i, 1);
@@ -535,17 +611,17 @@ $('#addcat').onclick = () => {
   const n = prompt('Category name');
   if (!n) return;
   const c = { id: uid(), name: n, tiles: [] };
-  if (cfg.freeLayout) {
+  if (activeTab().freeLayout) {
     let b = 0;
     document.querySelectorAll('#main .cat').forEach(x => { b = Math.max(b, x.offsetTop + x.offsetHeight); });
     c.x = 32; c.y = Math.ceil((b + 20) / 10) * 10;
   }
-  cfg.categories.push(c); save(); render();
+  activeTab().categories.push(c); save(); render();
 };
 $('#autoLayout').onclick = () => {
   if (!confirm('Reset group positions to automatic layout? Sizes are kept.')) return;
-  cfg.freeLayout = false;
-  cfg.categories.forEach(c => { delete c.x; delete c.y; });
+  activeTab().freeLayout = false;
+  activeTab().categories.forEach(c => { delete c.x; delete c.y; });
   save(true); render();
 };
 $('#setBtn').onclick = () => {
@@ -575,8 +651,15 @@ $('#file').onchange = async e => {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    if (!data || !Array.isArray(data.categories)) throw new Error('bad shape');
-    data.categories.forEach(c => { c.id = c.id || uid(); c.tiles = (c.tiles || []).map(t => ({ id: t.id || uid(), name: t.name || 'Untitled', url: t.url || '#', icon: t.icon || '' })); });
+    if (!data || !(Array.isArray(data.categories) || Array.isArray(data.tabs))) throw new Error('bad shape');
+    migrateConfig(data);
+    data.tabs.forEach(tab => {
+      tab.id = tab.id || uid();
+      tab.name = tab.name || 'Tab';
+      (tab.categories || []).forEach(c => { c.id = c.id || uid(); c.tiles = (c.tiles || []).map(t => ({ id: t.id || uid(), name: t.name || 'Untitled', url: t.url || '#', icon: t.icon || '' })); });
+    });
+    if (!data.tabs.length) data.tabs.push({ id: uid(), name: 'Home', freeLayout: false, categories: [] });
+    if (!data.tabs.some(t => t.id === data.activeTab)) data.activeTab = data.tabs[0].id;
     data.scratchpad = (data.scratchpad || []).map(s => ({ id: s.id || uid(), name: s.name || '', url: s.url || '#', icon: s.icon || '' }));
     cfg = Object.assign(DEFAULT(), data); delete cfg.status;
     save(); render(); toast('Imported');
@@ -648,7 +731,8 @@ function fillBackups() {
   sel.replaceChildren();
   const list = getBackups();
   list.forEach((b, i) => {
-    const n = b.cfg.categories.reduce((a, c) => a + c.tiles.length, 0);
+    const tabs = Array.isArray(b.cfg.tabs) ? b.cfg.tabs : [{ categories: b.cfg.categories || [] }];
+    const n = tabs.reduce((a, t) => a + (t.categories || []).reduce((a2, c) => a2 + c.tiles.length, 0), 0);
     sel.append(el('option', { value: i, textContent: new Date(b.t).toLocaleString() + ' (' + n + ' tiles)' }));
   });
   if (!list.length) sel.append(el('option', { textContent: 'No backups yet' }));
@@ -656,7 +740,7 @@ function fillBackups() {
 $('#restoreBtn').onclick = () => {
   const b = getBackups()[$('#bkSel').value];
   if (!b || !confirm('Restore this backup? Your current state stays in the backup list.')) return;
-  cfg = Object.assign(DEFAULT(), b.cfg);
+  cfg = Object.assign(DEFAULT(), migrateConfig(b.cfg));
   save(); render(); fillBackups(); toast('Restored');
 };
 
