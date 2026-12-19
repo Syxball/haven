@@ -11,19 +11,20 @@
 :root[data-theme=light]{--bg:#f3f5f9;--panel:#fff;--panel2:#e8ecf4;--text:#1a2030;--muted:#6a7488;--accent:#2f6fe0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:24px 32px 8px}
-#clock{font-size:2.4rem;font-weight:600;letter-spacing:-.02em}
-#date{color:var(--muted)}
-#search{flex:1;min-width:240px;max-width:520px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px 32px 16px;border-bottom:1px solid color-mix(in srgb,var(--muted) 30%,transparent)}
+#search{justify-self:center;width:100%;min-width:200px;max-width:520px}
 #search input{width:100%;padding:12px 16px;border-radius:var(--r);border:1px solid transparent;background:var(--panel);color:var(--text);font-size:1rem}
 #search input:focus{outline:2px solid var(--accent)}
-.bar{display:flex;gap:8px;flex-wrap:wrap}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-self:end}
 button{font:inherit;color:var(--text);background:var(--panel2);border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
 button:hover{filter:brightness(1.15)}
 button.primary{background:var(--accent);color:#fff}
 button.danger{background:var(--bad);color:#fff}
-main{padding:8px 32px 64px}
-h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#scratchBtn{position:relative}
+.badge{display:none;position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;line-height:18px;text-align:center}
+.badge.on{display:block}
+main{padding:20px 32px 64px}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,var(--muted) 30%,transparent);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 h2 .tools{display:none;gap:4px;margin-left:8px}
 body.edit h2 .tools{display:flex}
 h2 .tools{flex-wrap:wrap}
@@ -74,29 +75,30 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .scratch-row .info .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scratch-row .info .u{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scratch-row button{padding:3px 8px;font-size:.75rem;flex:0 0 auto}
-#tabbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 32px 14px}
-.tabbtn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;background:var(--panel2);color:var(--muted);font-weight:500;border:0;cursor:pointer;font:inherit}
+#tabbar{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;justify-self:stretch;justify-content:flex-start;min-width:0;width:100%;overflow:hidden}
+.tabbtn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;background:var(--panel2);color:var(--muted);font-weight:500;border:0;cursor:pointer;font:inherit;flex:0 1 auto;min-width:28px;overflow:hidden}
+.tabbtn .label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 .tabbtn.active{background:var(--accent);color:#fff}
-.tabbtn .tools{display:none;gap:2px}
+.tabbtn.drag{opacity:.4}
+.tabbtn .tools{display:none;gap:2px;flex:none}
 body.edit .tabbtn .tools{display:flex}
 .tabbtn .tools button{padding:1px 6px;font-size:.7rem}
-#addTab{display:none;padding:7px 14px;border-radius:10px;background:none;border:1px dashed var(--muted);color:var(--muted)}
-body.edit #addTab{display:inline-flex}
+#addTab{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:10px;background:none;border:1px dashed var(--muted);color:var(--muted);flex:0 0 auto;font-size:1.1rem;line-height:1}
 </style>
 </head>
 <body>
 <header>
-  <div><div id="clock"></div><div id="date"></div></div>
+  <nav id="tabbar"></nav>
   <form id="search"><input id="q" placeholder="Search..." autocomplete="off" autofocus></form>
   <div class="bar">
     <button id="backupBtn" class="primary" hidden>Backup due</button>
     <button id="resumeBtn" class="primary" hidden>Resume autosave</button>
+    <button id="scratchBtn">Scratchpad<span id="scratchCount" class="badge"></span></button>
+    <button id="addLinkBtn">+ Add link</button>
     <button id="editBtn">Edit</button>
-    <button id="scratchBtn">Scratchpad</button>
     <button id="setBtn">Settings</button>
   </div>
 </header>
-<nav id="tabbar"></nav>
 <main id="main"></main>
 <main><button id="addcat">+ Add category</button> <button id="addTile">+ Add standalone tile</button> <button id="autoLayout">Reset layout</button></main>
 
@@ -104,9 +106,20 @@ body.edit #addTab{display:inline-flex}
   <h3 id="tileTitle">Tile</h3>
   <label>Name</label><input name="name" required>
   <label>URL</label><input name="url" placeholder="http://192.168.1.10:8080" required>
+  <label>Group</label><select name="group"></select>
   <label>Icon (emoji, image URL, or blank for favicon)</label><input name="icon">
   <label>Known app (optional, fills Icon above)</label><select name="knownIcon"><option value="">— pick an app —</option></select>
   <div class="row"><button value="cancel" type="button" data-close>Cancel</button><button class="primary" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="delCatDlg"><form method="dialog" id="delCatForm">
+  <h3>Delete group</h3>
+  <p id="delCatMsg"></p>
+  <div class="row">
+    <button value="cancel">Cancel</button>
+    <button value="keep">Keep the links</button>
+    <button class="danger" value="delete">Delete the links too</button>
+  </div>
 </form></dialog>
 
 <dialog id="setDlg"><form method="dialog" id="setForm">
@@ -120,8 +133,6 @@ body.edit #addTab{display:inline-flex}
   </select>
   <label>Theme</label>
   <select name="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="mocha">Catppuccin Mocha</option></select>
-  <label>Clock</label>
-  <select name="clock"><option value="24">24 hour</option><option value="12">12 hour</option></select>
   <label>Icon size: <span id="icoVal"></span>px</label>
   <input type="range" name="iconSize" min="12" max="64" step="2">
   <label>Backup reminder every N days (0 = off)</label>
@@ -129,6 +140,7 @@ body.edit #addTab{display:inline-flex}
   <div id="lastExp" style="color:var(--muted);font-size:.85rem;margin-top:6px"></div>
   <label class="chk"><input type="checkbox" name="newtab"> Open links in new tab</label>
   <label class="chk"><input type="checkbox" name="searchNewtab"> Open search bar results in new tab</label>
+  <label class="chk"><input type="checkbox" name="scratchKeep"> Keep links in scratchpad after adding to board</label>
   <hr style="border:0;border-top:1px solid var(--panel2);margin:16px 0">
   <div class="bar">
     <button type="button" id="exportBtn">Export JSON</button>
@@ -177,7 +189,7 @@ const DEFAULT = () => {
   return {
     version: 2,
     engine: 'https://www.google.com/search?q=',
-    theme: 'dark', clock: '24', newtab: false, searchNewtab: false, backupDays: 7, iconSize: 20,
+    theme: 'dark', newtab: false, searchNewtab: false, scratchKeep: false, backupDays: 7, iconSize: 20,
     scratchpad: [],
     activeTab: home.id,
     tabs: [home]
@@ -271,14 +283,6 @@ function snapshot() {
   } catch (e) {}
 }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
-
-/* ---------- clock ---------- */
-function tick() {
-  const d = new Date();
-  $('#clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: cfg.clock === '12' });
-  $('#date').textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-}
-setInterval(tick, 1000);
 
 /* ---------- search ---------- */
 $('#search').addEventListener('submit', e => {
@@ -495,7 +499,7 @@ const ro = new ResizeObserver(entries => {
 
 function render() {
   applyMode();
-  tick();
+  updateScratchBadge();
   renderTabs();
   const tab = activeTab();
   const main = $('#main');
@@ -511,7 +515,7 @@ function render() {
       mk('↓', 'Move down', () => moveCat(i, 1)),
       mk('Auto size', 'Reset to automatic size', () => { delete cat.w; delete cat.h; save(true); render(); }),
       mk('Rename', 'Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
-      mk('Delete', 'Delete', () => { if (confirm('Delete "' + cat.name + '" and its tiles?')) { tab.categories.splice(i, 1); save(); render(); } })
+      mk('Delete', 'Delete', () => deleteCategory(tab, cat, i))
     );
     h.append(tools);
     const grid = el('div', { className: 'grid' });
@@ -582,20 +586,66 @@ function moveCat(i, d) {
   [cats[i], cats[j]] = [cats[j], cats[i]];
   save(); render();
 }
+function deleteCategory(tab, cat, i) {
+  if (!cat.tiles.length) {
+    if (confirm('Delete "' + cat.name + '"?')) { tab.categories.splice(i, 1); save(); render(); }
+    return;
+  }
+  $('#delCatMsg').textContent = '"' + cat.name + '" has ' + cat.tiles.length + ' link' + (cat.tiles.length === 1 ? '' : 's') + '. What should happen to them?';
+  const dlg = $('#delCatDlg');
+  dlg.returnValue = '';
+  dlg.onclose = () => {
+    if (dlg.returnValue === 'keep') {
+      cat.tiles.forEach(t => { const s = nextTileSpot(); t.x = s.x; t.y = s.y; tab.tiles.push(t); });
+      tab.categories.splice(i, 1);
+      save(); render();
+    } else if (dlg.returnValue === 'delete') {
+      tab.categories.splice(i, 1);
+      save(); render();
+    }
+  };
+  dlg.showModal();
+}
 
 /* ---------- tabs ---------- */
+let tabDragged = null;
+function cloneTab(tab) {
+  const clone = JSON.parse(JSON.stringify(tab));
+  clone.id = uid();
+  clone.name = tab.name + ' (copy)';
+  clone.categories.forEach(c => { c.id = uid(); c.tiles.forEach(t => t.id = uid()); });
+  clone.tiles.forEach(t => t.id = uid());
+  return clone;
+}
 function renderTabs() {
   const bar = $('#tabbar');
   bar.replaceChildren();
   cfg.tabs.forEach((tab, i) => {
-    const btn = el('div', { className: 'tabbtn' + (tab.id === cfg.activeTab ? ' active' : ''), textContent: tab.name });
+    const btn = el('div', { className: 'tabbtn' + (tab.id === cfg.activeTab ? ' active' : ''), title: tab.name, draggable: editing });
     btn.onclick = e => { if (e.target.closest('button')) return; cfg.activeTab = tab.id; save(true); render(); };
+    btn.addEventListener('dragstart', e => { tabDragged = i; btn.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
+    btn.addEventListener('dragend', () => btn.classList.remove('drag'));
+    btn.addEventListener('dragover', e => { if (editing && tabDragged !== null) e.preventDefault(); });
+    btn.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
+      if (tabDragged === null || tabDragged === i) return;
+      const [item] = cfg.tabs.splice(tabDragged, 1);
+      cfg.tabs.splice(i, 0, item);
+      tabDragged = null;
+      save(); render();
+    });
+    btn.append(el('span', { className: 'label', textContent: tab.name }));
     const tools = el('span', { className: 'tools' });
     const mk = (label, title, fn) => { const b = el('button', { textContent: label, title }); b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
     tools.append(
-      mk('←', 'Move left', () => moveTab(i, -1)),
-      mk('→', 'Move right', () => moveTab(i, 1)),
       mk('✎', 'Rename', () => { const n = prompt('Tab name', tab.name); if (n) { tab.name = n; save(); render(); } }),
+      mk('⧉', 'Clone tab', () => {
+        const idx = cfg.tabs.indexOf(tab);
+        const clone = cloneTab(tab);
+        cfg.tabs.splice(idx + 1, 0, clone);
+        cfg.activeTab = clone.id;
+        save(); render();
+      }),
       mk('×', 'Delete tab', () => {
         if (cfg.tabs.length <= 1) { toast('Must have at least one tab'); return; }
         if (!confirm('Delete tab "' + tab.name + '" and everything in it?')) return;
@@ -608,7 +658,7 @@ function renderTabs() {
     btn.append(tools);
     bar.append(btn);
   });
-  const add = el('button', { id: 'addTab', textContent: '+ Tab' });
+  const add = el('button', { id: 'addTab', textContent: '+', title: 'Add tab' });
   add.onclick = () => {
     const n = prompt('Tab name');
     if (!n) return;
@@ -617,16 +667,17 @@ function renderTabs() {
   };
   bar.append(add);
 }
-function moveTab(i, d) {
-  const j = i + d;
-  if (j < 0 || j >= cfg.tabs.length) return;
-  [cfg.tabs[i], cfg.tabs[j]] = [cfg.tabs[j], cfg.tabs[i]];
-  save(); render();
-}
 
 /* ---------- scratchpad ---------- */
 let scratchDragged = null;
+function updateScratchBadge() {
+  const n = cfg.scratchpad.length;
+  const b = $('#scratchCount');
+  b.textContent = n;
+  b.classList.toggle('on', n > 0);
+}
 function renderScratch() {
+  updateScratchBadge();
   const list = $('#scratchList');
   list.replaceChildren();
   if (!cfg.scratchpad.length) { list.append(el('div', { id: 'scratchEmpty', textContent: 'No links saved yet.' })); return; }
@@ -637,11 +688,11 @@ function renderScratch() {
       el('div', { className: 'nm', textContent: s.name || s.url }),
       el('div', { className: 'u', textContent: s.url })
     ));
-    const toTile = el('button', { textContent: '→ Tile', title: 'Add to a group as a tile' });
-    toTile.onclick = e => { e.stopPropagation(); promoteScratch(i); };
+    const toBoard = el('button', { textContent: 'Add to Board', title: 'Add to current board' });
+    toBoard.onclick = e => { e.stopPropagation(); addScratchToBoard(i); };
     const del = el('button', { textContent: '×', title: 'Remove' });
     del.onclick = e => { e.stopPropagation(); cfg.scratchpad.splice(i, 1); save(); renderScratch(); };
-    row.append(toTile, del);
+    row.append(toBoard, del);
     row.addEventListener('click', e => {
       if (e.target.closest('button')) return;
       if (cfg.newtab) window.open(s.url, '_blank', 'noopener'); else location.href = s.url;
@@ -660,19 +711,13 @@ function renderScratch() {
     list.append(row);
   });
 }
-function promoteScratch(i) {
+function addScratchToBoard(i) {
   const s = cfg.scratchpad[i];
-  const cats = activeTab().categories;
-  if (!cats.length) { toast('Create a group first'); return; }
-  const names = cats.map(c => c.name).join(', ');
-  const catName = cats.length === 1 ? cats[0].name : prompt('Add to which group in the current tab?\n' + names, cats[0].name);
-  if (!catName) return;
-  const cat = cats.find(c => c.name.toLowerCase() === catName.trim().toLowerCase());
-  if (!cat) { toast('No group named "' + catName + '"'); return; }
-  cat.tiles.push({ id: uid(), name: s.name || s.url, url: s.url, icon: s.icon || '' });
-  cfg.scratchpad.splice(i, 1);
+  const spot = nextTileSpot();
+  activeTab().tiles.push({ id: uid(), name: s.name || s.url, url: s.url, icon: s.icon || '', x: spot.x, y: spot.y });
+  if (!cfg.scratchKeep) cfg.scratchpad.splice(i, 1);
   save(); render(); renderScratch();
-  toast('Added to ' + cat.name);
+  toast('Added to board');
 }
 $('#scratchBtn').onclick = () => { renderScratch(); $('#scratchDlg').showModal(); };
 $('#scratchAddForm').addEventListener('submit', e => {
@@ -687,6 +732,11 @@ $('#scratchAddForm').addEventListener('submit', e => {
 });
 
 /* ---------- tile dialog ---------- */
+function findTileContainer(tileId) {
+  const tab = activeTab();
+  if (tab.tiles.some(x => x.id === tileId)) return tab;
+  return tab.categories.find(c => c.tiles.some(x => x.id === tileId));
+}
 function openTile(cat, t) {
   const f = $('#tileForm');
   $('#tileTitle').textContent = t ? 'Edit tile' : 'New tile';
@@ -694,6 +744,13 @@ function openTile(cat, t) {
   f.url.value = t ? t.url : '';
   f.icon.value = t ? t.icon : '';
   f.knownIcon.value = '';
+  const tab = activeTab();
+  f.group.replaceChildren(
+    el('option', { value: tab.id, textContent: 'No group (standalone on board)' }),
+    ...tab.categories.map(c => el('option', { value: c.id, textContent: c.name }))
+  );
+  const current = (t && findTileContainer(t.id)) || cat;
+  f.group.value = current.id;
   const dlg = $('#tileDlg');
   dlg.returnValue = '';
   dlg.onclose = () => {
@@ -701,11 +758,19 @@ function openTile(cat, t) {
     let url = f.url.value.trim();
     if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
     const data = { name: f.name.value.trim(), url, icon: f.icon.value.trim() };
-    if (t) Object.assign(t, data);
-    else {
+    const dest = containerFor(f.group.value) || tab;
+    if (t) {
+      Object.assign(t, data);
+      const from = findTileContainer(t.id);
+      if (from !== dest) {
+        from.tiles.splice(from.tiles.indexOf(t), 1);
+        if (dest === tab) { const s = nextTileSpot(); t.x = s.x; t.y = s.y; } else { delete t.x; delete t.y; }
+        dest.tiles.push(t);
+      }
+    } else {
       const nt = { id: uid(), ...data };
-      if (cat === activeTab()) { const s = nextTileSpot(); nt.x = s.x; nt.y = s.y; }
-      cat.tiles.push(nt);
+      if (dest === tab) { const s = nextTileSpot(); nt.x = s.x; nt.y = s.y; }
+      dest.tiles.push(nt);
     }
     save(); render();
   };
@@ -715,6 +780,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 
 /* ---------- settings + JSON ---------- */
 $('#editBtn').onclick = () => { editing = !editing; render(); };
+$('#addLinkBtn').onclick = () => openTile(activeTab(), null);
 $('#addcat').onclick = () => {
   const n = prompt('Category name');
   if (!n) return;
@@ -735,8 +801,8 @@ $('#autoLayout').onclick = () => {
 };
 $('#setBtn').onclick = () => {
   const f = $('#setForm');
-  f.engine.value = cfg.engine; f.theme.value = cfg.theme; f.clock.value = cfg.clock;
-  f.newtab.checked = !!cfg.newtab; f.searchNewtab.checked = !!cfg.searchNewtab; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
+  f.engine.value = cfg.engine; f.theme.value = cfg.theme;
+  f.newtab.checked = !!cfg.newtab; f.searchNewtab.checked = !!cfg.searchNewtab; f.scratchKeep.checked = !!cfg.scratchKeep; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
   lastExpText(); fillBackups(); linkInfo();
   $('#setDlg').showModal();
 };
@@ -747,8 +813,8 @@ $('#setForm').addEventListener('input', e => {
 });
 $('#setForm').addEventListener('change', () => {
   const f = $('#setForm');
-  cfg.engine = f.engine.value; cfg.theme = f.theme.value; cfg.clock = f.clock.value;
-  cfg.newtab = f.newtab.checked; cfg.searchNewtab = f.searchNewtab.checked;
+  cfg.engine = f.engine.value; cfg.theme = f.theme.value;
+  cfg.newtab = f.newtab.checked; cfg.searchNewtab = f.searchNewtab.checked; cfg.scratchKeep = f.scratchKeep.checked;
   cfg.iconSize = +f.iconSize.value || 20; $('#icoVal').textContent = cfg.iconSize;
   cfg.backupDays = Math.max(0, parseInt(f.backupDays.value, 10) || 0);
   save(); render();

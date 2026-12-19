@@ -39,5 +39,6 @@ Open `index.html` in a browser (and set it as your homepage if you like). Your t
 | 0.3.1 | 2026-12-19 | Stephen | Add a setting to open search bar results in a new tab, independent of the tiles' new-tab setting |
 | 0.4.0 | 2026-12-19 | Stephen | Multiple tabs/pages (e.g. Work, Personal, School), each with its own groups and layout; old single-page configs auto-migrate into one "Home" tab |
 | 0.5.0 | 2026-12-19 | Stephen | Standalone tiles outside any group: freely positioned, drag in/out of groups, collision-avoiding placement, arrow-key nudging, dotted alignment grid in edit mode |
+| 0.6.0 | 2026-12-19 | Stephen | Reworked header (tabs/search/buttons in one row with a divider), tab clone/drag-reorder, "+ Add link" without edit mode, scratchpad "Add to Board" + keep-after-add setting + count badge, group picker in the tile dialog, safer group deletion, removed the clock |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._

@@ -1,3 +1,13 @@
+## 0.6.0 (2026-12-19)
+
+- Remove the clock/date display and the 12/24-hour setting; tighten header spacing so content sits higher
+- Rework the header into a 3-column layout: tabs on the left, search bar truly centered, action buttons on the right; a subtle divider line separates the header from the page, and another separates each group's title from its tiles
+- Tab bar: the "+" add-tab button is now always visible (not edit-mode only); tabs shrink and truncate instead of overlapping the search bar when there are too many; tab tools trimmed to Rename (✎) and Delete (×) in edit mode, with drag-and-drop reordering replacing the old move-left/right buttons; add a Clone tab (⧉) button that duplicates a tab's groups and tiles with fresh IDs
+- Add a "+ Add link" header button (between Scratchpad and Edit) that opens the tile dialog to add a link without entering edit mode
+- Scratchpad: replace the "→ Tile" action with "Add to Board" (adds the link as a standalone tile on the current tab); add a "Keep links in scratchpad after adding to board" setting (default off, matching the old auto-remove behavior); add a count badge on the Scratchpad button showing how many links are saved (closes #8)
+- Tile dialog: add a "Group" dropdown to choose which group a tile belongs to (or "No group" for standalone on the board), usable when adding or editing any tile
+- Deleting a group that still has tiles now asks whether to cancel, keep the links (moved to standalone tiles on the board), or delete the links too
+
 ## 0.5.0 (2026-12-19)
 
 - Add standalone tiles: tiles no longer need to live inside a group. "+ Add standalone tile" button, or drag any tile out of a group onto open canvas
