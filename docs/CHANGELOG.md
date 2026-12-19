@@ -1,3 +1,11 @@
+## 0.5.0 (2026-12-19)
+
+- Add standalone tiles: tiles no longer need to live inside a group. "+ Add standalone tile" button, or drag any tile out of a group onto open canvas
+- Standalone tiles are freely positioned (drag anywhere) and drag back into a group to re-group them
+- New tiles and drag-out placements land in the next open, non-overlapping spot; dropping near a group nudges a tile down just past its edge instead of letting it hide underneath
+- Arrow-key nudging: a focused standalone tile moves 1px per press (10px with Shift), including right after dropping one so it can be fine-tuned immediately
+- A subtle dotted alignment grid (20px spacing) appears across the canvas in edit mode to help line things up (closes #2)
+
 ## 0.4.0 (2026-12-19)
 
 - Add multiple tabs/pages (e.g. Work, Personal, School): each tab has its own groups, tiles and free-layout state, switchable from a tab bar under the header

@@ -31,6 +31,7 @@ h2 .tools button{padding:2px 8px;font-size:.75rem;white-space:nowrap}
 .cat{background:var(--panel);border:1px solid var(--panel2);border-radius:var(--r);padding:16px 18px 18px;margin:0;width:380px;max-width:100%;min-width:160px;min-height:90px;overflow:auto;flex:0 0 auto}
 body.edit .cat{resize:both}
 #main{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;position:relative}
+body.edit #main{background-image:radial-gradient(circle,color-mix(in srgb,var(--muted) 50%,transparent) 1.5px,transparent 1.5px);background-size:20px 20px}
 #main.free{display:block}
 #main.free .cat{position:absolute;max-width:none}
 #main.free h2 .tools button[title^=Move]{display:none}
@@ -38,6 +39,8 @@ body.edit .cat h2{cursor:move;user-select:none;-webkit-user-select:none;touch-ac
 body.edit .cat h2 .tools button{cursor:pointer}
 .cat.moving{box-shadow:0 10px 30px #0008;opacity:.92}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--icon) * 2 + 60px),1fr));gap:12px;min-height:20px}
+.tile.loose{position:absolute;width:92px;z-index:1}
+.tile.loose:focus{outline:2px solid var(--accent);outline-offset:3px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;background:var(--bg);border-radius:var(--r);text-decoration:none;color:var(--text);text-align:center;transition:transform .12s,background .12s}
 .tile:hover{transform:translateY(-2px);background:var(--panel2)}
 .tile .ico{width:var(--icon);height:var(--icon);display:grid;place-items:center;font-size:calc(var(--icon) * .75);border-radius:calc(var(--icon) * .2);overflow:hidden}
@@ -49,8 +52,8 @@ body.edit .tile{cursor:grab;outline:1px dashed var(--muted)}
 body.edit .tile .del{display:block}
 .add{display:none;align-items:center;justify-content:center;min-height:64px;border:2px dashed var(--muted);border-radius:var(--r);color:var(--muted);background:none}
 body.edit .add{display:flex}
-#addcat,#autoLayout{display:none;margin-top:24px}
-body.edit #addcat,body.edit #autoLayout{display:inline-block}
+#addcat,#autoLayout,#addTile{display:none;margin-top:24px}
+body.edit #addcat,body.edit #autoLayout,body.edit #addTile{display:inline-block}
 dialog{border:0;border-radius:var(--r);background:var(--panel);color:var(--text);padding:22px;width:min(420px,92vw)}
 dialog::backdrop{background:#0008}
 dialog label{display:block;margin:10px 0 4px;color:var(--muted);font-size:.85rem}
@@ -95,7 +98,7 @@ body.edit #addTab{display:inline-flex}
 </header>
 <nav id="tabbar"></nav>
 <main id="main"></main>
-<main><button id="addcat">+ Add category</button> <button id="autoLayout">Reset layout</button></main>
+<main><button id="addcat">+ Add category</button> <button id="addTile">+ Add standalone tile</button> <button id="autoLayout">Reset layout</button></main>
 
 <dialog id="tileDlg"><form method="dialog" id="tileForm">
   <h3 id="tileTitle">Tile</h3>
@@ -159,6 +162,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const DEFAULT = () => {
   const home = {
     id: uid(), name: 'Home', freeLayout: false,
+    tiles: [],
     categories: [
       { id: uid(), name: 'Home', tiles: [
         { id: uid(), name: 'UniFi', url: 'https://unifi.ui.com', icon: '📡' },
@@ -182,12 +186,13 @@ const DEFAULT = () => {
 /* v1 configs had a single top-level categories[]/freeLayout; wrap them into one "Home" tab. */
 function migrateConfig(data) {
   if (!Array.isArray(data.tabs)) {
-    const tab = { id: uid(), name: 'Home', freeLayout: !!data.freeLayout, categories: Array.isArray(data.categories) ? data.categories : [] };
+    const tab = { id: uid(), name: 'Home', freeLayout: !!data.freeLayout, tiles: [], categories: Array.isArray(data.categories) ? data.categories : [] };
     data.tabs = [tab];
     data.activeTab = tab.id;
     delete data.categories;
     delete data.freeLayout;
   }
+  data.tabs.forEach(t => { if (!Array.isArray(t.tiles)) t.tiles = []; });
   return data;
 }
 
@@ -243,6 +248,11 @@ function load() {
   return DEFAULT();
 }
 function activeTab() { return cfg.tabs.find(t => t.id === cfg.activeTab) || cfg.tabs[0]; }
+/* A "container" is anything with a .tiles[]: a category, or the tab itself for standalone tiles. */
+function containerFor(id) {
+  const tab = activeTab();
+  return id === tab.id ? tab : tab.categories.find(c => c.id === id);
+}
 const BKEY = 'startpage.backups.v1';
 let linked = null, saveTimer = null;
 function save(noSnap) {
@@ -344,21 +354,72 @@ function tileNode(cat, t) {
 let dragged = null;
 function dropOn(toCatId, beforeId) {
   if (!dragged) return;
-  const from = activeTab().categories.find(c => c.id === dragged.catId);
-  const to = activeTab().categories.find(c => c.id === toCatId);
+  const from = containerFor(dragged.catId);
+  const to = containerFor(toCatId);
+  if (!from || !to) { dragged = null; return; }
   const idx = from.tiles.findIndex(t => t.id === dragged.id);
   const [tile] = from.tiles.splice(idx, 1);
+  if (to === activeTab()) {
+    if (tile.x == null) { const s = nextTileSpot(); tile.x = s.x; tile.y = s.y; }
+  } else {
+    delete tile.x; delete tile.y;
+  }
   let at = beforeId ? to.tiles.findIndex(t => t.id === beforeId) : to.tiles.length;
   if (at < 0) at = to.tiles.length;
   to.tiles.splice(at, 0, tile);
   dragged = null; save(); render();
 }
+/* Dropping a tile onto open canvas (not a specific group or tile) frees it at the drop point. */
+function dropOnCanvas(e) {
+  if (!dragged) return;
+  const from = containerFor(dragged.catId);
+  if (!from) { dragged = null; return; }
+  const idx = from.tiles.findIndex(t => t.id === dragged.id);
+  if (idx < 0) { dragged = null; return; }
+  const [tile] = from.tiles.splice(idx, 1);
+  const rect = $('#main').getBoundingClientRect();
+  const px = e.clientX - rect.left + $('#main').scrollLeft - TILE_W / 2;
+  const py = e.clientY - rect.top + $('#main').scrollTop - TILE_H / 2;
+  const spot = resolveOverlap(px, py);
+  tile.x = spot.x; tile.y = spot.y;
+  activeTab().tiles.push(tile);
+  dragged = null; save(); render();
+  focusLooseTile(tile.id);
+}
+function focusLooseTile(id) {
+  const match = [...document.querySelectorAll('.tile.loose')].find(x => x.dataset.id === id);
+  if (match) match.focus();
+}
+document.addEventListener('keydown', e => {
+  if (!editing || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const el = document.activeElement;
+  if (!el || !el.classList.contains('loose')) return;
+  const t = activeTab().tiles.find(x => x.id === el.dataset.id);
+  if (!t) return;
+  e.preventDefault();
+  const step = e.shiftKey ? 10 : 1;
+  t.x = t.x || 0; t.y = t.y || 0;
+  if (e.key === 'ArrowUp') t.y = Math.max(0, t.y - step);
+  if (e.key === 'ArrowDown') t.y += step;
+  if (e.key === 'ArrowLeft') t.x = Math.max(0, t.x - step);
+  if (e.key === 'ArrowRight') t.x += step;
+  save(true); render();
+  focusLooseTile(t.id);
+});
+$('#main').addEventListener('dragover', e => { if (editing && dragged) e.preventDefault(); });
+$('#main').addEventListener('drop', e => { e.preventDefault(); dropOnCanvas(e); });
 
 /* ---------- movable groups ---------- */
 function fitCanvas() {
   const m = $('#main');
-  if (!activeTab().freeLayout) { m.style.height = ''; return; }
-  let b = 0;
+  m.style.height = '';
+  let tilesMax = 0;
+  m.querySelectorAll('.tile.loose').forEach(s => { tilesMax = Math.max(tilesMax, s.offsetTop + s.offsetHeight); });
+  if (!activeTab().freeLayout) {
+    if (tilesMax + 40 > m.scrollHeight) m.style.height = (tilesMax + 40) + 'px';
+    return;
+  }
+  let b = tilesMax;
   m.querySelectorAll('.cat').forEach(s => { b = Math.max(b, s.offsetTop + s.offsetHeight); });
   m.style.height = (b + 80) + 'px';
 }
@@ -440,6 +501,7 @@ function render() {
   const main = $('#main');
   ro.disconnect();
   main.replaceChildren();
+  if (!Array.isArray(tab.tiles)) tab.tiles = [];
   tab.categories.forEach((cat, i) => {
     const h = el('h2', {}, cat.name);
     const tools = el('span', { className: 'tools' });
@@ -454,7 +516,7 @@ function render() {
     h.append(tools);
     const grid = el('div', { className: 'grid' });
     grid.addEventListener('dragover', e => { if (editing && dragged) e.preventDefault(); });
-    grid.addEventListener('drop', e => { e.preventDefault(); dropOn(cat.id, null); });
+    grid.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); dropOn(cat.id, null); });
     cat.tiles.forEach(t => grid.append(tileNode(cat, t)));
     const add = el('button', { className: 'add', textContent: '+ Add tile' });
     add.onclick = () => openTile(cat, null);
@@ -468,9 +530,50 @@ function render() {
     ro.observe(sec);
     main.append(sec);
   });
+  tab.tiles.forEach(t => {
+    const a = tileNode(tab, t);
+    a.classList.add('loose');
+    a.style.left = (t.x || 0) + 'px';
+    a.style.top = (t.y || 0) + 'px';
+    main.append(a);
+  });
   main.classList.toggle('free', !!tab.freeLayout);
   fitCanvas();
   checkBackupDue();
+}
+const TILE_W = 92, TILE_H = 92, TILE_GAP = 12;
+function occupiedRects() {
+  const main = $('#main');
+  return [...main.querySelectorAll('.cat')].map(s => ({ x: s.offsetLeft, y: s.offsetTop, w: s.offsetWidth, h: s.offsetHeight }))
+    .concat(activeTab().tiles.filter(t => t.x != null).map(t => ({ x: t.x, y: t.y, w: TILE_W, h: TILE_H })));
+}
+function fitsAt(x, y, w, occupied) {
+  return x >= 0 && y >= 0 && x <= w - TILE_W && !occupied.some(o => x < o.x + o.w && x + TILE_W > o.x && y < o.y + o.h && y + TILE_H > o.y);
+}
+function nextTileSpot() {
+  const w = Math.max($('#main').clientWidth || 0, 400);
+  const occupied = occupiedRects();
+  for (let y = 0; y < 6000; y += TILE_H + TILE_GAP) {
+    for (let x = 0; x <= w - TILE_W; x += TILE_W + TILE_GAP) {
+      if (fitsAt(x, y, w, occupied)) return { x, y };
+    }
+  }
+  return { x: 0, y: 0 };
+}
+/* Nearest free spot to a desired point, so dragging a tile near a group doesn't let it overlap. */
+/* Dropping a tile exactly where asked for is the priority; only nudge it down,
+   keeping the dropped x, if it would otherwise land hidden under a group. */
+function resolveOverlap(px, py) {
+  const w = Math.max($('#main').clientWidth || 0, 400);
+  px = Math.max(0, Math.min(px, w - TILE_W));
+  py = Math.max(0, py);
+  const cats = [...$('#main').querySelectorAll('.cat')].map(s => ({ x: s.offsetLeft, y: s.offsetTop, w: s.offsetWidth, h: s.offsetHeight }));
+  for (let i = 0; i < 20; i++) {
+    const hit = cats.find(o => px < o.x + o.w && px + TILE_W > o.x && py < o.y + o.h && py + TILE_H > o.y);
+    if (!hit) break;
+    py = hit.y + hit.h + TILE_GAP;
+  }
+  return { x: px, y: py };
 }
 function moveCat(i, d) {
   const cats = activeTab().categories;
@@ -598,7 +701,12 @@ function openTile(cat, t) {
     let url = f.url.value.trim();
     if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
     const data = { name: f.name.value.trim(), url, icon: f.icon.value.trim() };
-    if (t) Object.assign(t, data); else cat.tiles.push({ id: uid(), ...data });
+    if (t) Object.assign(t, data);
+    else {
+      const nt = { id: uid(), ...data };
+      if (cat === activeTab()) { const s = nextTileSpot(); nt.x = s.x; nt.y = s.y; }
+      cat.tiles.push(nt);
+    }
     save(); render();
   };
   dlg.showModal();
@@ -618,6 +726,7 @@ $('#addcat').onclick = () => {
   }
   activeTab().categories.push(c); save(); render();
 };
+$('#addTile').onclick = () => openTile(activeTab(), null);
 $('#autoLayout').onclick = () => {
   if (!confirm('Reset group positions to automatic layout? Sizes are kept.')) return;
   activeTab().freeLayout = false;
@@ -653,10 +762,12 @@ $('#file').onchange = async e => {
     const data = JSON.parse(await file.text());
     if (!data || !(Array.isArray(data.categories) || Array.isArray(data.tabs))) throw new Error('bad shape');
     migrateConfig(data);
+    const normTile = t => ({ id: t.id || uid(), name: t.name || 'Untitled', url: t.url || '#', icon: t.icon || '' });
     data.tabs.forEach(tab => {
       tab.id = tab.id || uid();
       tab.name = tab.name || 'Tab';
-      (tab.categories || []).forEach(c => { c.id = c.id || uid(); c.tiles = (c.tiles || []).map(t => ({ id: t.id || uid(), name: t.name || 'Untitled', url: t.url || '#', icon: t.icon || '' })); });
+      tab.tiles = (tab.tiles || []).map(normTile);
+      (tab.categories || []).forEach(c => { c.id = c.id || uid(); c.tiles = (c.tiles || []).map(normTile); });
     });
     if (!data.tabs.length) data.tabs.push({ id: uid(), name: 'Home', freeLayout: false, categories: [] });
     if (!data.tabs.some(t => t.id === data.activeTab)) data.activeTab = data.tabs[0].id;
@@ -732,7 +843,7 @@ function fillBackups() {
   const list = getBackups();
   list.forEach((b, i) => {
     const tabs = Array.isArray(b.cfg.tabs) ? b.cfg.tabs : [{ categories: b.cfg.categories || [] }];
-    const n = tabs.reduce((a, t) => a + (t.categories || []).reduce((a2, c) => a2 + c.tiles.length, 0), 0);
+    const n = tabs.reduce((a, t) => a + (t.tiles || []).length + (t.categories || []).reduce((a2, c) => a2 + c.tiles.length, 0), 0);
     sel.append(el('option', { value: i, textContent: new Date(b.t).toLocaleString() + ' (' + n + ' tiles)' }));
   });
   if (!list.length) sel.append(el('option', { textContent: 'No backups yet' }));
