@@ -60,6 +60,17 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .chk input{width:auto}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none}
 #toast.on{opacity:1}
+#scratchList{max-height:50vh;overflow:auto;margin-top:4px}
+#scratchEmpty{color:var(--muted);font-size:.85rem;padding:8px 2px}
+.scratch-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);margin-bottom:6px;cursor:pointer}
+.scratch-row:hover{background:var(--panel2)}
+.scratch-row.drag{opacity:.4}
+.scratch-row .ico{width:22px;height:22px;flex:0 0 auto;display:grid;place-items:center;font-size:15px;border-radius:5px;overflow:hidden}
+.scratch-row .ico img{width:100%;height:100%;object-fit:contain}
+.scratch-row .info{flex:1;min-width:0}
+.scratch-row .info .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scratch-row .info .u{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scratch-row button{padding:3px 8px;font-size:.75rem;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -70,6 +81,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
     <button id="backupBtn" class="primary" hidden>Backup due</button>
     <button id="resumeBtn" class="primary" hidden>Resume autosave</button>
     <button id="editBtn">Edit</button>
+    <button id="scratchBtn">Scratchpad</button>
     <button id="setBtn">Settings</button>
   </div>
 </header>
@@ -119,6 +131,16 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   <div class="row"><button class="primary" value="ok">Done</button></div>
   <input type="file" id="file" accept="application/json,.json" hidden>
 </form></dialog>
+<dialog id="scratchDlg">
+  <h3>Scratchpad</h3>
+  <div id="scratchList"></div>
+  <form id="scratchAddForm" class="row" style="margin-top:12px;gap:8px;justify-content:flex-start">
+    <input name="url" placeholder="Paste a URL" style="flex:2;min-width:0">
+    <input name="name" placeholder="Name (optional)" style="flex:1;min-width:0">
+    <button type="submit" class="primary">Add</button>
+  </form>
+  <div class="row"><button type="button" data-close>Done</button></div>
+</dialog>
 <div id="toast"></div>
 
 <script>
@@ -128,6 +150,7 @@ const DEFAULT = () => ({
   version: 1,
   engine: 'https://www.google.com/search?q=',
   theme: 'dark', clock: '24', newtab: false, backupDays: 7, iconSize: 20, freeLayout: false,
+  scratchpad: [],
   categories: [
     { id: uid(), name: 'Home', tiles: [
       { id: uid(), name: 'UniFi', url: 'https://unifi.ui.com', icon: '📡' },
@@ -421,6 +444,67 @@ function moveCat(i, d) {
   save(); render();
 }
 
+/* ---------- scratchpad ---------- */
+let scratchDragged = null;
+function renderScratch() {
+  const list = $('#scratchList');
+  list.replaceChildren();
+  if (!cfg.scratchpad.length) { list.append(el('div', { id: 'scratchEmpty', textContent: 'No links saved yet.' })); return; }
+  cfg.scratchpad.forEach((s, i) => {
+    const row = el('div', { className: 'scratch-row', draggable: true });
+    row.append(iconNode(s));
+    row.append(el('div', { className: 'info' },
+      el('div', { className: 'nm', textContent: s.name || s.url }),
+      el('div', { className: 'u', textContent: s.url })
+    ));
+    const toTile = el('button', { textContent: '→ Tile', title: 'Add to a group as a tile' });
+    toTile.onclick = e => { e.stopPropagation(); promoteScratch(i); };
+    const del = el('button', { textContent: '×', title: 'Remove' });
+    del.onclick = e => { e.stopPropagation(); cfg.scratchpad.splice(i, 1); save(); renderScratch(); };
+    row.append(toTile, del);
+    row.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      if (cfg.newtab) window.open(s.url, '_blank', 'noopener'); else location.href = s.url;
+    });
+    row.addEventListener('dragstart', e => { scratchDragged = i; row.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
+    row.addEventListener('dragend', () => row.classList.remove('drag'));
+    row.addEventListener('dragover', e => { if (scratchDragged !== null) e.preventDefault(); });
+    row.addEventListener('drop', e => {
+      e.preventDefault();
+      if (scratchDragged === null || scratchDragged === i) return;
+      const [item] = cfg.scratchpad.splice(scratchDragged, 1);
+      cfg.scratchpad.splice(i, 0, item);
+      scratchDragged = null;
+      save(); renderScratch();
+    });
+    list.append(row);
+  });
+}
+function promoteScratch(i) {
+  const s = cfg.scratchpad[i];
+  if (!cfg.categories.length) { toast('Create a group first'); return; }
+  const names = cfg.categories.map(c => c.name).join(', ');
+  const catName = cfg.categories.length === 1 ? cfg.categories[0].name : prompt('Add to which group?\n' + names, cfg.categories[0].name);
+  if (!catName) return;
+  const cat = cfg.categories.find(c => c.name.toLowerCase() === catName.trim().toLowerCase());
+  if (!cat) { toast('No group named "' + catName + '"'); return; }
+  cat.tiles.push({ id: uid(), name: s.name || s.url, url: s.url, icon: s.icon || '' });
+  cfg.scratchpad.splice(i, 1);
+  save(); render(); renderScratch();
+  toast('Added to ' + cat.name);
+}
+$('#scratchBtn').onclick = () => { renderScratch(); $('#scratchDlg').showModal(); };
+$('#scratchAddForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  let url = f.url.value.trim();
+  if (!url) return;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
+  cfg.scratchpad.push({ id: uid(), name: f.name.value.trim(), url, icon: '' });
+  f.reset();
+  save(); renderScratch();
+});
+
 /* ---------- tile dialog ---------- */
 function openTile(cat, t) {
   const f = $('#tileForm');
@@ -491,6 +575,7 @@ $('#file').onchange = async e => {
     const data = JSON.parse(await file.text());
     if (!data || !Array.isArray(data.categories)) throw new Error('bad shape');
     data.categories.forEach(c => { c.id = c.id || uid(); c.tiles = (c.tiles || []).map(t => ({ id: t.id || uid(), name: t.name || 'Untitled', url: t.url || '#', icon: t.icon || '' })); });
+    data.scratchpad = (data.scratchpad || []).map(s => ({ id: s.id || uid(), name: s.name || '', url: s.url || '#', icon: s.icon || '' }));
     cfg = Object.assign(DEFAULT(), data); delete cfg.status;
     save(); render(); toast('Imported');
   } catch (err) { toast('Invalid JSON config'); }

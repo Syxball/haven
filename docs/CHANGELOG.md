@@ -1,3 +1,8 @@
+## 0.3.0 (2026-12-19)
+
+- Add a Scratchpad: a header button opens a dialog for holding links separate from the group/tile layout — paste a URL (+ optional name), reorder by drag, remove, or promote one into an existing group as a real tile
+- Scratchpad entries use the same icon fallback chain as tiles, and are saved in localStorage and included in JSON export/import (closes #4)
+
 ## 0.2.0 (2026-12-17)
 
 - Tile icons: when no Icon is set, try a chain of common favicon paths (`favicon.ico`, `apple-touch-icon.png`, `apple-touch-icon-precomposed.png`, `favicon-32x32.png`, `favicon.svg`) before falling back to the initial-letter badge
