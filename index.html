@@ -116,6 +116,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   <input type="number" name="backupDays" min="0" max="365">
   <div id="lastExp" style="color:var(--muted);font-size:.85rem;margin-top:6px"></div>
   <label class="chk"><input type="checkbox" name="newtab"> Open links in new tab</label>
+  <label class="chk"><input type="checkbox" name="searchNewtab"> Open search bar results in new tab</label>
   <hr style="border:0;border-top:1px solid var(--panel2);margin:16px 0">
   <div class="bar">
     <button type="button" id="exportBtn">Export JSON</button>
@@ -149,7 +150,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const DEFAULT = () => ({
   version: 1,
   engine: 'https://www.google.com/search?q=',
-  theme: 'dark', clock: '24', newtab: false, backupDays: 7, iconSize: 20, freeLayout: false,
+  theme: 'dark', clock: '24', newtab: false, searchNewtab: false, backupDays: 7, iconSize: 20, freeLayout: false,
   scratchpad: [],
   categories: [
     { id: uid(), name: 'Home', tiles: [
@@ -244,7 +245,8 @@ $('#search').addEventListener('submit', e => {
   const q = $('#q').value.trim();
   if (!q) return;
   const isUrl = /^(https?:\/\/|[\w-]+(\.[\w-]+)+(:\d+)?(\/|$))/.test(q);
-  location.href = isUrl ? (/^https?:/.test(q) ? q : 'http://' + q) : cfg.engine + encodeURIComponent(q);
+  const url = isUrl ? (/^https?:/.test(q) ? q : 'http://' + q) : cfg.engine + encodeURIComponent(q);
+  if (cfg.searchNewtab) window.open(url, '_blank', 'noopener'); else location.href = url;
 });
 
 /* ---------- render ---------- */
@@ -549,7 +551,7 @@ $('#autoLayout').onclick = () => {
 $('#setBtn').onclick = () => {
   const f = $('#setForm');
   f.engine.value = cfg.engine; f.theme.value = cfg.theme; f.clock.value = cfg.clock;
-  f.newtab.checked = !!cfg.newtab; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
+  f.newtab.checked = !!cfg.newtab; f.searchNewtab.checked = !!cfg.searchNewtab; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
   lastExpText(); fillBackups(); linkInfo();
   $('#setDlg').showModal();
 };
@@ -561,7 +563,7 @@ $('#setForm').addEventListener('input', e => {
 $('#setForm').addEventListener('change', () => {
   const f = $('#setForm');
   cfg.engine = f.engine.value; cfg.theme = f.theme.value; cfg.clock = f.clock.value;
-  cfg.newtab = f.newtab.checked;
+  cfg.newtab = f.newtab.checked; cfg.searchNewtab = f.searchNewtab.checked;
   cfg.iconSize = +f.iconSize.value || 20; $('#icoVal').textContent = cfg.iconSize;
   cfg.backupDays = Math.max(0, parseInt(f.backupDays.value, 10) || 0);
   save(); render();

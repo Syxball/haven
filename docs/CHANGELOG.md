@@ -1,3 +1,7 @@
+## 0.3.1 (2026-12-19)
+
+- Add a "Open search bar results in new tab" setting, independent of the tiles' "Open links in new tab" setting (closes #1)
+
 ## 0.3.0 (2026-12-19)
 
 - Add a Scratchpad: a header button opens a dialog for holding links separate from the group/tile layout — paste a URL (+ optional name), reorder by drag, remove, or promote one into an existing group as a real tile
