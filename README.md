@@ -41,5 +41,6 @@ Open `index.html` in a browser (and set it as your homepage if you like). Your t
 | 0.5.0 | 2026-12-19 | Stephen | Standalone tiles outside any group: freely positioned, drag in/out of groups, collision-avoiding placement, arrow-key nudging, dotted alignment grid in edit mode |
 | 0.6.0 | 2026-12-19 | Stephen | Reworked header (tabs/search/buttons in one row with a divider), tab clone/drag-reorder, "+ Add link" without edit mode, scratchpad "Add to Board" + keep-after-add setting + count badge, group picker in the tile dialog, safer group deletion, removed the clock |
 | 0.6.1 | 2026-12-20 | Stephen | Security: only http(s) URLs can ever be navigated to or saved (tiles, scratchpad, search engine, JSON import); move Settings' "Reset" to its own labeled "Reset to defaults" section at the bottom |
+| 0.6.2 | 2026-12-20 | Stephen | Security: strip `__proto__`/`constructor`/`prototype` keys when parsing stored config, backups, or an imported JSON file, so a crafted file can't pollute the merged config's prototype |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._

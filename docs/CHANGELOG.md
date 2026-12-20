@@ -1,3 +1,7 @@
+## 0.6.2 (2026-12-20)
+
+- Security: add a `safeJSONParse` helper that strips `__proto__`/`constructor`/`prototype` keys via a `JSON.parse` reviver; applied to loading config from `localStorage`, the backups list, `getBackups()` (and so the restore flow), and the JSON import file — closes #6
+
 ## 0.6.1 (2026-12-20)
 
 - Security: add a `safeUrl`/`isHttpUrl` helper restricting navigation to `http:`/`https:` schemes only; applied to tile `href` rendering, scratchpad row clicks, and the search bar's final URL (also guards against a malicious `cfg.engine`)
