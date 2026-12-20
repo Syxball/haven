@@ -1,3 +1,10 @@
+## 0.8.0 (2026-12-20)
+
+- Tile tools gain a Clone (⧉) button next to Delete, inserting a copy right after the original (fresh ID; standalone tiles get a new collision-free spot) — closes #14
+- Group tools gain Clone and Export buttons: Clone deep-copies the group and its tiles with fresh IDs (offset position if the tab uses free layout); Export downloads the group as its own `startpage-group-*.json` file
+- Tab tools gain an Export (⬇) button that downloads the tab (its groups, standalone tiles and layout) as its own `startpage-tab-*.json` file — closes #15
+- JSON import now auto-detects a single-tab or single-group export (`exportType: "tab"`/`"category"`) alongside the existing full-config shape: a tab import is appended as a new tab and made active; a group import is appended to the current tab's groups, all with fresh IDs so it can't collide with existing data
+
 ## 0.7.0 (2026-12-20)
 
 - Expand the tile editor's "Known app" icon picker beyond self-hosted admin consoles: `KNOWN_APPS` is now grouped into four optgroups — Self-hosted apps (plus Fing and TP-Link), Companies & brands (Amazon, Amazon Luna, AWS, Apple, Atlassian/Jira, Cloudflare, Discord, Dropbox, Figma, Gemini, GitHub, GitLab, Google, Jefferies, LinkedIn, Microsoft, Netflix, Notion, Reddit, Slack, Spotify, Trello, X, YouTube), Technology (Docker, Kubernetes, Git, Nginx, Linux, PostgreSQL, MySQL, MongoDB, Redis, Node.js), and Languages (Python, Go, Rust, Java, TypeScript, JavaScript, PHP, Ruby, Swift, Kotlin, C++)

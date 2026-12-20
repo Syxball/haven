@@ -42,6 +42,7 @@ Open `index.html` in a browser (and set it as your homepage if you like). Your t
 | 0.6.0 | 2026-12-19 | Stephen | Reworked header (tabs/search/buttons in one row with a divider), tab clone/drag-reorder, "+ Add link" without edit mode, scratchpad "Add to Board" + keep-after-add setting + count badge, group picker in the tile dialog, safer group deletion, removed the clock |
 | 0.6.1 | 2026-12-20 | Stephen | Security: only http(s) URLs can ever be navigated to or saved (tiles, scratchpad, search engine, JSON import); move Settings' "Reset" to its own labeled "Reset to defaults" section at the bottom |
 | 0.6.2 | 2026-12-20 | Stephen | Security: strip `__proto__`/`constructor`/`prototype` keys when parsing stored config, backups, or an imported JSON file, so a crafted file can't pollute the merged config's prototype |
-| 0.7.0 | 2026-12-20 | Stephen | Expand the "Known app" icon picker with Companies & brands, Technology and Languages groups (40 new verified icons) alongside the existing Self-hosted apps group, shown as optgroups |
+| 0.7.0 | 2026-12-20 | Stephen | Expand the "Known app" icon picker with Companies & brands, Technology and Languages groups (40+ new verified icons) alongside the existing Self-hosted apps group, shown as optgroups |
+| 0.8.0 | 2026-12-20 | Stephen | Clone a single tile or a whole group (not just tabs); export a single tab or group as its own JSON file and import it back in (auto-detected alongside full-config import) |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._

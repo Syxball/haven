@@ -51,6 +51,8 @@ body.edit .tile{cursor:grab;outline:1px dashed var(--muted)}
 .tile.drag{opacity:.4}
 .tile .del{display:none;position:absolute;bottom:4px;right:4px;padding:0 7px;font-size:.8rem;background:var(--bad);color:#fff}
 body.edit .tile .del{display:block}
+.tile .clone{display:none;position:absolute;bottom:4px;left:4px;padding:0 7px;font-size:.8rem;background:var(--panel2);color:var(--text)}
+body.edit .tile .clone{display:block}
 .add{display:none;align-items:center;justify-content:center;min-height:64px;border:2px dashed var(--muted);border-radius:var(--r);color:var(--muted);background:none}
 body.edit .add{display:flex}
 #addcat,#autoLayout,#addTile{display:none;margin-top:24px}
@@ -416,9 +418,17 @@ function tileNode(cat, t) {
   if (cfg.newtab) { a.target = '_blank'; a.rel = 'noopener'; }
   a.dataset.id = t.id;
   a.append(iconNode(t), el('div', { className: 'name', textContent: t.name }));
+  const clone = el('button', { className: 'clone', textContent: '⧉', title: 'Clone' });
+  clone.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const copy = { ...t, id: uid() };
+    if (copy.x != null) { const s = nextTileSpot(); copy.x = s.x; copy.y = s.y; }
+    cat.tiles.splice(cat.tiles.indexOf(t) + 1, 0, copy);
+    save(); render();
+  };
   const del = el('button', { className: 'del', textContent: '×', title: 'Delete' });
   del.onclick = e => { e.preventDefault(); e.stopPropagation(); cat.tiles = cat.tiles.filter(x => x.id !== t.id); save(); render(); };
-  a.append(del);
+  a.append(clone, del);
   a.addEventListener('click', e => { if (editing) { e.preventDefault(); openTile(cat, t); } });
   a.addEventListener('dragstart', e => { dragged = { catId: cat.id, id: t.id }; a.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
   a.addEventListener('dragend', () => a.classList.remove('drag'));
@@ -587,6 +597,8 @@ function render() {
       mk('↓', 'Move down', () => moveCat(i, 1)),
       mk('Auto size', 'Reset to automatic size', () => { delete cat.w; delete cat.h; save(true); render(); }),
       mk('Rename', 'Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
+      mk('Clone', 'Clone this group', () => cloneCategory(tab, cat, i)),
+      mk('Export', 'Export this group as JSON', () => doExportCategory(cat)),
       mk('Delete', 'Delete', () => deleteCategory(tab, cat, i))
     );
     h.append(tools);
@@ -679,6 +691,16 @@ function deleteCategory(tab, cat, i) {
   dlg.showModal();
 }
 
+function cloneCategory(tab, cat, i) {
+  const clone = JSON.parse(JSON.stringify(cat));
+  clone.id = uid();
+  clone.name = cat.name + ' (copy)';
+  clone.tiles.forEach(t => t.id = uid());
+  if (tab.freeLayout) { clone.x = (cat.x || 0) + 24; clone.y = (cat.y || 0) + 24; }
+  tab.categories.splice(i + 1, 0, clone);
+  save(); render();
+}
+
 /* ---------- tabs ---------- */
 let tabDragged = null;
 function cloneTab(tab) {
@@ -718,6 +740,7 @@ function renderTabs() {
         cfg.activeTab = clone.id;
         save(); render();
       }),
+      mk('⬇', 'Export this tab as JSON', () => doExportTab(tab)),
       mk('×', 'Delete tab', () => {
         if (cfg.tabs.length <= 1) { toast('Must have at least one tab'); return; }
         if (!confirm('Delete tab "' + tab.name + '" and everything in it?')) return;
@@ -901,6 +924,8 @@ $('#file').onchange = async e => {
   if (!file) return;
   try {
     const data = safeJSONParse(await file.text());
+    if (data && data.exportType === 'tab' && data.tab) { importTab(data.tab); e.target.value = ''; return; }
+    if (data && data.exportType === 'category' && data.category) { importCategory(data.category); e.target.value = ''; return; }
     if (!data || !(Array.isArray(data.categories) || Array.isArray(data.tabs))) throw new Error('bad shape');
     migrateConfig(data);
     const normTile = t => ({ id: t.id || uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' });
@@ -1033,6 +1058,53 @@ async function doExport() {
 }
 $('#backupBtn').onclick = doExport;
 setInterval(checkBackupDue, 3600000);
+
+/* ---------- export/import a single tab or group ---------- */
+function slugify(s) { return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'untitled'; }
+function downloadJSON(data, name) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })), download: name });
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('Exported ' + name);
+}
+function doExportTab(tab) {
+  downloadJSON({ version: 1, exportType: 'tab', tab: JSON.parse(JSON.stringify(tab)) }, 'startpage-tab-' + slugify(tab.name) + '.json');
+}
+function doExportCategory(cat) {
+  downloadJSON({ version: 1, exportType: 'category', category: JSON.parse(JSON.stringify(cat)) }, 'startpage-group-' + slugify(cat.name) + '.json');
+}
+function importNormTile(t) {
+  const nt = { id: uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' };
+  if (t.x != null) nt.x = t.x;
+  if (t.y != null) nt.y = t.y;
+  return nt;
+}
+function importTab(raw) {
+  const tab = {
+    id: uid(),
+    name: raw.name || 'Imported',
+    freeLayout: !!raw.freeLayout,
+    tiles: (raw.tiles || []).map(importNormTile),
+    categories: (raw.categories || []).map(c => Object.assign(
+      { id: uid(), name: c.name || 'Group', tiles: (c.tiles || []).map(importNormTile) },
+      raw.freeLayout ? { x: c.x, y: c.y, w: c.w, h: c.h } : {}
+    )),
+  };
+  cfg.tabs.push(tab);
+  cfg.activeTab = tab.id;
+  save(); render();
+  toast('Imported tab "' + tab.name + '"');
+}
+function importCategory(raw) {
+  const tab = activeTab();
+  const cat = { id: uid(), name: (raw.name || 'Group') + ' (imported)', tiles: (raw.tiles || []).map(importNormTile) };
+  if (tab.freeLayout) {
+    const maxY = tab.categories.reduce((m, c) => Math.max(m, (c.y || 0) + (c.h || 160)), 0);
+    cat.x = 0; cat.y = maxY + 20;
+  }
+  tab.categories.push(cat);
+  save(); render();
+  toast('Imported group "' + cat.name + '"');
+}
 
 render();
 initLink();
