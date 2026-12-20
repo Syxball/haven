@@ -65,7 +65,8 @@ body.edit #addcat,body.edit #autoLayout,body.edit #addTile{display:inline-block}
 dialog{border:0;border-radius:var(--r);background:var(--panel);color:var(--text);padding:22px;width:min(420px,92vw)}
 dialog::backdrop{background:#0008}
 dialog label{display:block;margin:10px 0 4px;color:var(--muted);font-size:.85rem}
-dialog input,dialog select{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--panel2);background:var(--bg);color:var(--text);font:inherit}
+dialog input,dialog select,dialog textarea{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--panel2);background:var(--bg);color:var(--text);font:inherit}
+dialog textarea{resize:vertical}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .chk{display:flex!important;gap:8px;align-items:center}
 .chk input{width:auto}
@@ -112,7 +113,9 @@ body.edit .tabbtn .tools{display:flex}
 <dialog id="tileDlg"><form method="dialog" id="tileForm">
   <h3 id="tileTitle">Tile</h3>
   <label>Name</label><input name="name" required>
-  <label>URL</label><input name="url" placeholder="http://192.168.1.10:8080" required>
+  <label>Type</label><select name="type"><option value="link">Link (opens a URL)</option><option value="copy">Copy text (copies to clipboard)</option></select>
+  <label id="urlLabel">URL</label><input name="url" placeholder="http://192.168.1.10:8080">
+  <label id="textLabel" hidden>Text to copy</label><textarea name="text" rows="3" placeholder="10.0.0.5, an SSH command, a canned reply…" hidden></textarea>
   <label>Group</label><select name="group"></select>
   <label>Icon (emoji, image URL, or blank for favicon)</label><input name="icon">
   <label>Known app (optional, fills Icon above)</label><select name="knownIcon"><option value="">— pick an app —</option></select>
@@ -327,6 +330,12 @@ knownIconSel.onchange = () => {
   if (knownIconSel.value) $('#tileForm').icon.value = knownIconSel.value;
   knownIconSel.value = '';
 };
+function applyTileType(type) {
+  const isCopy = type === 'copy';
+  $('#urlLabel').hidden = isCopy; $('#tileForm').url.hidden = isCopy;
+  $('#textLabel').hidden = !isCopy; $('#tileForm').text.hidden = !isCopy;
+}
+$('#tileForm').type.onchange = e => applyTileType(e.target.value);
 
 function load() {
   try {
@@ -429,8 +438,12 @@ function deleteTile(cat, t) {
   save(); render();
 }
 function tileNode(cat, t) {
-  const a = el('a', { className: 'tile', href: safeUrl(t.url), draggable: editing });
-  if (cfg.newtab) { a.target = '_blank'; a.rel = 'noopener'; }
+  const isCopy = t.type === 'copy';
+  const a = isCopy
+    ? el('button', { type: 'button', className: 'tile' })
+    : el('a', { className: 'tile', href: safeUrl(t.url) });
+  a.draggable = editing;
+  if (!isCopy && cfg.newtab) { a.target = '_blank'; a.rel = 'noopener'; }
   a.dataset.id = t.id;
   a.append(iconNode(t), el('div', { className: 'name', textContent: t.name }));
   const clone = el('button', { className: 'clone', textContent: '⧉', title: 'Clone' });
@@ -438,7 +451,10 @@ function tileNode(cat, t) {
   const del = el('button', { className: 'del', textContent: '×', title: 'Delete' });
   del.onclick = e => { e.preventDefault(); e.stopPropagation(); deleteTile(cat, t); };
   a.append(clone, del);
-  a.addEventListener('click', e => { if (editing) { e.preventDefault(); openTile(cat, t); } });
+  a.addEventListener('click', e => {
+    if (editing) { e.preventDefault(); openTile(cat, t); return; }
+    if (isCopy) { e.preventDefault(); copyText(t.text || ''); }
+  });
   a.addEventListener('contextmenu', e => openTileMenu(e, cat, t));
   a.addEventListener('dragstart', e => { dragged = { catId: cat.id, id: t.id }; a.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
   a.addEventListener('dragend', () => a.classList.remove('drag'));
@@ -458,8 +474,8 @@ function closeCtxMenu() {
   document.removeEventListener('keydown', ctxMenuEsc, true);
 }
 function ctxMenuEsc(e) { if (e.key === 'Escape') closeCtxMenu(); }
-function copyText(text) {
-  const done = () => toast('Link copied');
+function copyText(text, msg) {
+  const done = () => toast(msg || 'Copied');
   const fallback = () => {
     const ta = el('textarea', { value: text });
     ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -478,9 +494,12 @@ function openTileMenu(e, cat, t) {
     b.onclick = () => { closeCtxMenu(); fn(); };
     return b;
   };
-  const items = [
+  const items = t.type === 'copy' ? [
+    mk('Copy', () => copyText(t.text || '', 'Copied')),
+    mk('Duplicate', () => cloneTileInPlace(cat, t)),
+  ] : [
     mk('Open in new tab', () => window.open(safeUrl(t.url), '_blank', 'noopener')),
-    mk('Copy link', () => copyText(t.url)),
+    mk('Copy link', () => copyText(t.url, 'Link copied')),
     mk('Duplicate', () => cloneTileInPlace(cat, t)),
   ];
   if (editing) items.push(mk('Edit', () => openTile(cat, t)), mk('Delete', () => deleteTile(cat, t), true));
@@ -900,7 +919,10 @@ function openTile(cat, t) {
   const f = $('#tileForm');
   $('#tileTitle').textContent = t ? 'Edit tile' : 'New tile';
   f.name.value = t ? t.name : '';
-  f.url.value = t ? t.url : '';
+  f.type.value = (t && t.type === 'copy') ? 'copy' : 'link';
+  applyTileType(f.type.value);
+  f.url.value = t ? t.url || '' : '';
+  f.text.value = t ? t.text || '' : '';
   f.icon.value = t ? t.icon : '';
   f.knownIcon.value = '';
   const tab = activeTab();
@@ -914,12 +936,21 @@ function openTile(cat, t) {
   dlg.returnValue = '';
   dlg.onclose = () => {
     if (dlg.returnValue !== 'ok') return;
-    let url = f.url.value.trim();
-    if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
-    if (!isHttpUrl(url)) { toast('Only http:// and https:// links are allowed'); return; }
-    const data = { name: f.name.value.trim(), url, icon: f.icon.value.trim() };
+    const type = f.type.value === 'copy' ? 'copy' : 'link';
+    let data;
+    if (type === 'copy') {
+      const text = f.text.value.trim();
+      if (!text) { toast('Enter the text to copy'); return; }
+      data = { name: f.name.value.trim(), type: 'copy', text, icon: f.icon.value.trim() || '📋' };
+    } else {
+      let url = f.url.value.trim();
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
+      if (!isHttpUrl(url)) { toast('Only http:// and https:// links are allowed'); return; }
+      data = { name: f.name.value.trim(), type: 'link', url, icon: f.icon.value.trim() };
+    }
     const dest = containerFor(f.group.value) || tab;
     if (t) {
+      delete t.url; delete t.text;
       Object.assign(t, data);
       const from = findTileContainer(t.id);
       if (from !== dest) {
@@ -990,7 +1021,9 @@ $('#file').onchange = async e => {
     if (data && data.exportType === 'category' && data.category) { importCategory(data.category); e.target.value = ''; return; }
     if (!data || !(Array.isArray(data.categories) || Array.isArray(data.tabs))) throw new Error('bad shape');
     migrateConfig(data);
-    const normTile = t => ({ id: t.id || uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' });
+    const normTile = t => t && t.type === 'copy'
+      ? { id: t.id || uid(), name: t.name || 'Untitled', type: 'copy', text: String(t.text || ''), icon: t.icon || '' }
+      : { id: t.id || uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' };
     data.tabs.forEach(tab => {
       tab.id = tab.id || uid();
       tab.name = tab.name || 'Tab';
@@ -1135,7 +1168,9 @@ function doExportCategory(cat) {
   downloadJSON({ version: 1, exportType: 'category', category: JSON.parse(JSON.stringify(cat)) }, 'startpage-group-' + slugify(cat.name) + '.json');
 }
 function importNormTile(t) {
-  const nt = { id: uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' };
+  const nt = (t && t.type === 'copy')
+    ? { id: uid(), name: t.name || 'Untitled', type: 'copy', text: String(t.text || ''), icon: t.icon || '' }
+    : { id: uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' };
   if (t.x != null) nt.x = t.x;
   if (t.y != null) nt.y = t.y;
   return nt;

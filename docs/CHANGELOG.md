@@ -1,3 +1,10 @@
+## 0.10.0 (2026-12-20)
+
+- New tile type: "Copy text" (`type: 'copy'`), alongside the existing "Link" type, selectable in the tile dialog. A copy tile stores `text` instead of `url` and renders as a `<button>` (not an `<a>`), so clicking it copies the stored text to the clipboard rather than navigating — useful for IPs, SSH commands, canned responses
+- Copy uses the Clipboard API with the same `execCommand` fallback as the tile context menu's "Copy link"; defaults to a 📋 icon when none is set
+- The right-click menu adapts per tile type: copy tiles show Copy/Duplicate (+Edit/Delete in edit mode) instead of Open in new tab/Copy link
+- Clone, drag-reorder, group/tab export-import, and JSON import/export all carry `type`/`text` through unchanged — closes #17
+
 ## 0.9.0 (2026-12-20)
 
 - Right-click (or long-press-equivalent) a tile for a small floating menu, dismissed on outside click, Escape, or another right-click: Open in new tab, Copy link (Clipboard API with an `execCommand('copy')` fallback for `file://` pages), and Duplicate are always available; Edit and Delete are added only while in edit mode, matching how those two already behave everywhere else
