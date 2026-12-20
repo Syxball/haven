@@ -8,7 +8,7 @@ A local, self-contained startup page / dashboard in the spirit of Homarr: a sing
 - Groups (categories) in bordered boxes: drag to move anywhere, resize both ways, tiles wrap inside
 - Tiles with emoji, image URL or favicon icons; configurable icon size (default 20px)
 - Edit mode: add, edit, delete and drag tiles between groups; add, rename and delete groups
-- Clock, date and search bar with a choice of search engine
+- Search bar with a choice of search engine; known-app/brand/tech/language icon picker for tiles
 - Themes: Dark, Light, Catppuccin Mocha
 - Settings stored in the browser and exportable/importable as JSON
 - Safety nets: 30 rolling automatic backups, backup reminder every N days, optional autosave file (Chromium browsers only)
@@ -42,5 +42,6 @@ Open `index.html` in a browser (and set it as your homepage if you like). Your t
 | 0.6.0 | 2026-12-19 | Stephen | Reworked header (tabs/search/buttons in one row with a divider), tab clone/drag-reorder, "+ Add link" without edit mode, scratchpad "Add to Board" + keep-after-add setting + count badge, group picker in the tile dialog, safer group deletion, removed the clock |
 | 0.6.1 | 2026-12-20 | Stephen | Security: only http(s) URLs can ever be navigated to or saved (tiles, scratchpad, search engine, JSON import); move Settings' "Reset" to its own labeled "Reset to defaults" section at the bottom |
 | 0.6.2 | 2026-12-20 | Stephen | Security: strip `__proto__`/`constructor`/`prototype` keys when parsing stored config, backups, or an imported JSON file, so a crafted file can't pollute the merged config's prototype |
+| 0.7.0 | 2026-12-20 | Stephen | Expand the "Known app" icon picker with Companies & brands, Technology and Languages groups (40 new verified icons) alongside the existing Self-hosted apps group, shown as optgroups |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._

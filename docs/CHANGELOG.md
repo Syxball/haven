@@ -1,3 +1,8 @@
+## 0.7.0 (2026-12-20)
+
+- Expand the tile editor's "Known app" icon picker beyond self-hosted admin consoles: `KNOWN_APPS` is now grouped into four optgroups — Self-hosted apps (unchanged), Companies & brands (GitHub, Google, Microsoft, AWS, Cloudflare, Slack, Discord, Netflix, Reddit, YouTube, X, LinkedIn, Dropbox, Notion, Figma, Spotify, Apple, GitLab, Atlassian/Jira, Trello), Technology (Docker, Kubernetes, Git, Nginx, Linux, PostgreSQL, MySQL, MongoDB, Redis, Node.js), and Languages (Python, Go, Rust, Java, TypeScript, JavaScript, PHP, Ruby, Swift, Kotlin, C++)
+- Every new entry's icon URL was curl-verified (200) against its vendor's own site before being added, matching the existing list's bar — closes #9
+
 ## 0.6.2 (2026-12-20)
 
 - Security: add a `safeJSONParse` helper that strips `__proto__`/`constructor`/`prototype` keys via a `JSON.parse` reviver; applied to loading config from `localStorage`, the backups list, `getBackups()` (and so the restore flow), and the JSON import file — closes #6

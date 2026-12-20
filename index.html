@@ -229,33 +229,87 @@ function safeJSONParse(text) {
   return JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
 }
 
-/* Known self-hosted apps: direct links to each vendor's own icon, for tiles
-   whose target device doesn't serve a discoverable favicon (e.g. local admin
-   consoles like Synology DSM, UniFi). Picking one just fills the Icon field. */
-const KNOWN_APPS = [
-  ['AdGuard Home', 'https://st2.adguardcdn.com/favicons/adguard/apple-touch-icon.png'],
-  ['ESPHome', 'https://esphome.io/favicon.svg'],
-  ['Grafana', 'https://grafana.com/mw/icons/apple-icon.png'],
-  ['Home Assistant', 'https://www.home-assistant.io/images/favicon-192x192.png'],
-  ['Homebridge', 'https://homebridge.io/assets/images/apple-touch-icon.png'],
-  ['Immich', 'https://immich.app/favicon.ico'],
-  ['Jellyfin', 'https://jellyfin.org/images/favicon.ico'],
-  ['Nextcloud', 'https://nextcloud.com/c/uploads/2022/03/favicon.png'],
-  ['OPNsense', 'https://opnsense.org/wp-content/themes/template/assets/images/favicon/apple-icon-180x180.png'],
-  ['Pi-hole', 'https://wp-cdn.pi-hole.net/wp-content/uploads/2016/12/cropped-Vortex-R-192x192.png'],
-  ['Portainer', "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 288.58 302.75'%3E%3Cpath fill='%232e90fa' d='M205.79,69.73v-14.85h23.37v-13.36h-80.27l-54.82-31.62V0h-19.35v9.87l-54.88,31.65H0v13.36h74.71v247.87h19.35V54.88h104.04v14.63c-1.2-.02-2.41-.03-3.64-.03h-85.8v233.27h67.15v-73.52h18.73c59.2,0,94.05-18.31,94.05-78.84v-2.06c0-56.38-30.5-76.23-82.79-78.6ZM74.71,41.52h-38.86l38.86-22.42v22.42ZM94.06,41.52v-22.39l38.81,22.39h-38.81ZM227.42,175.25h-51.76v-51.76h22.43v-53.98c2.61.03,5.18.1,7.69.21v53.76h21.64v51.76Z'/%3E%3C/svg%3E"],
-  ['Proxmox VE', 'https://www.proxmox.com/favicon.svg'],
-  ['Radarr', 'https://radarr.video/img/favicon.ico'],
-  ['Sonarr', 'https://sonarr.tv/img/favicon.ico'],
-  ['Synology DSM', 'https://fileres.synology.com/images/common/favicon/syno/icon-64x64.png'],
-  ['Tailscale', 'https://tailscale.com/favicon.svg'],
-  ['TrueNAS', 'https://www.truenas.com/wp-content/uploads/2020/08/cropped-TN-favicon-250x250.png'],
-  ['UniFi', 'https://www.ui.com/uicom/apple-touch-icon.png'],
-  ['Uptime Kuma', 'https://uptime.kuma.pet/img/icon.svg'],
-  ['qBittorrent', 'https://www.qbittorrent.org/favicon.svg'],
-];
+/* Known apps/brands/tech: direct links to each vendor's own icon, for tiles
+   whose target doesn't serve a discoverable favicon (e.g. local admin consoles
+   like Synology DSM, UniFi) or just to save hunting for one. Picking one just
+   fills the Icon field. Grouped into optgroups; each URL verified (curl 200). */
+const KNOWN_APPS = {
+  'Self-hosted apps': [
+    ['AdGuard Home', 'https://st2.adguardcdn.com/favicons/adguard/apple-touch-icon.png'],
+    ['ESPHome', 'https://esphome.io/favicon.svg'],
+    ['Grafana', 'https://grafana.com/mw/icons/apple-icon.png'],
+    ['Home Assistant', 'https://www.home-assistant.io/images/favicon-192x192.png'],
+    ['Homebridge', 'https://homebridge.io/assets/images/apple-touch-icon.png'],
+    ['Immich', 'https://immich.app/favicon.ico'],
+    ['Jellyfin', 'https://jellyfin.org/images/favicon.ico'],
+    ['Nextcloud', 'https://nextcloud.com/c/uploads/2022/03/favicon.png'],
+    ['OPNsense', 'https://opnsense.org/wp-content/themes/template/assets/images/favicon/apple-icon-180x180.png'],
+    ['Pi-hole', 'https://wp-cdn.pi-hole.net/wp-content/uploads/2016/12/cropped-Vortex-R-192x192.png'],
+    ['Portainer', "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 288.58 302.75'%3E%3Cpath fill='%232e90fa' d='M205.79,69.73v-14.85h23.37v-13.36h-80.27l-54.82-31.62V0h-19.35v9.87l-54.88,31.65H0v13.36h74.71v247.87h19.35V54.88h104.04v14.63c-1.2-.02-2.41-.03-3.64-.03h-85.8v233.27h67.15v-73.52h18.73c59.2,0,94.05-18.31,94.05-78.84v-2.06c0-56.38-30.5-76.23-82.79-78.6ZM74.71,41.52h-38.86l38.86-22.42v22.42ZM94.06,41.52v-22.39l38.81,22.39h-38.81ZM227.42,175.25h-51.76v-51.76h22.43v-53.98c2.61.03,5.18.1,7.69.21v53.76h21.64v51.76Z'/%3E%3C/svg%3E"],
+    ['Proxmox VE', 'https://www.proxmox.com/favicon.svg'],
+    ['Radarr', 'https://radarr.video/img/favicon.ico'],
+    ['Sonarr', 'https://sonarr.tv/img/favicon.ico'],
+    ['Synology DSM', 'https://fileres.synology.com/images/common/favicon/syno/icon-64x64.png'],
+    ['Tailscale', 'https://tailscale.com/favicon.svg'],
+    ['TrueNAS', 'https://www.truenas.com/wp-content/uploads/2020/08/cropped-TN-favicon-250x250.png'],
+    ['UniFi', 'https://www.ui.com/uicom/apple-touch-icon.png'],
+    ['Uptime Kuma', 'https://uptime.kuma.pet/img/icon.svg'],
+    ['qBittorrent', 'https://www.qbittorrent.org/favicon.svg'],
+  ],
+  'Companies & brands': [
+    ['Amazon AWS', 'https://a0.awsstatic.com/libra-css/images/site/fav/favicon.ico'],
+    ['Apple', 'https://www.apple.com/favicon.ico'],
+    ['Atlassian / Jira', 'https://wac-cdn.atlassian.com/assets/img/favicons/atlassian/favicon.png'],
+    ['Cloudflare', 'https://www.cloudflare.com/favicon.ico'],
+    ['Discord', 'https://discord.com/assets/favicon.ico'],
+    ['Dropbox', 'https://cfl.dropboxstatic.com/static/images/favicon.ico'],
+    ['Figma', 'https://static.figma.com/app/icon/1/favicon.svg'],
+    ['GitHub', 'https://github.githubassets.com/favicons/favicon.svg'],
+    ['GitLab', 'https://gitlab.com/favicon.ico'],
+    ['Google', 'https://www.google.com/favicon.ico'],
+    ['LinkedIn', 'https://static.licdn.com/aero-v1/sc/h/al2o9zrvru7aqj8e1x2rzsrca'],
+    ['Microsoft', 'https://www.microsoft.com/favicon.ico'],
+    ['Netflix', 'https://assets.nflxext.com/us/ffe/siteui/common/icons/nficon2016.ico'],
+    ['Notion', 'https://www.notion.so/images/favicon.ico'],
+    ['Reddit', 'https://www.redditstatic.com/shreddit/assets/favicon/64x64.png'],
+    ['Slack', 'https://a.slack-edge.com/80588/img/icons/favicon-32.png'],
+    ['Spotify', 'https://open.spotifycdn.com/cdn/images/favicon32.8e66b099.png'],
+    ['Trello', 'https://trello.com/favicon.ico'],
+    ['X (Twitter)', 'https://abs.twimg.com/favicons/twitter.3.ico'],
+    ['YouTube', 'https://www.youtube.com/favicon.ico'],
+  ],
+  'Technology': [
+    ['Docker', 'https://www.docker.com/favicon.ico'],
+    ['Git', 'https://git-scm.com/favicon.ico'],
+    ['Kubernetes', 'https://kubernetes.io/icons/favicon-64.png'],
+    ['Linux', 'https://www.kernel.org/theme/images/logos/favicon.png'],
+    ['MongoDB', 'https://www.mongodb.com/favicon.ico'],
+    ['MySQL', 'https://www.mysql.com/favicon.ico'],
+    ['Nginx', 'https://nginx.org/favicon.ico'],
+    ['Node.js', 'https://nodejs.org/static/images/favicons/favicon.png'],
+    ['PostgreSQL', 'https://www.postgresql.org/favicon.ico'],
+    ['Redis', 'https://redis.io/favicon.ico'],
+  ],
+  'Languages': [
+    ['C++', 'https://isocpp.org/favicon.ico'],
+    ['Go', 'https://go.dev/images/favicon-gopher.svg'],
+    ['Java', 'https://www.java.com/favicon.ico'],
+    ['JavaScript', 'https://developer.mozilla.org/favicon-48x48.png'],
+    ['Kotlin', 'https://kotlinlang.org/assets/images/favicon.ico'],
+    ['PHP', 'https://www.php.net/favicon.ico'],
+    ['Python', 'https://www.python.org/static/favicon.ico'],
+    ['Ruby', 'https://www.ruby-lang.org/favicon.ico'],
+    ['Rust', 'https://www.rust-lang.org/static/images/favicon-32x32.png'],
+    ['Swift', 'https://www.swift.org/favicon.ico'],
+    ['TypeScript', 'https://www.typescriptlang.org/favicon-32x32.png'],
+  ],
+};
 const knownIconSel = document.querySelector('select[name=knownIcon]');
-KNOWN_APPS.forEach(([name, icon]) => knownIconSel.append(el('option', { value: icon, textContent: name })));
+Object.entries(KNOWN_APPS).forEach(([group, apps]) => {
+  const og = el('optgroup', { label: group });
+  apps.forEach(([name, icon]) => og.append(el('option', { value: icon, textContent: name })));
+  knownIconSel.append(og);
+});
 knownIconSel.onchange = () => {
   if (knownIconSel.value) $('#tileForm').icon.value = knownIconSel.value;
   knownIconSel.value = '';
