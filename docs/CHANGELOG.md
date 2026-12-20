@@ -1,6 +1,6 @@
 ## 0.7.0 (2026-12-20)
 
-- Expand the tile editor's "Known app" icon picker beyond self-hosted admin consoles: `KNOWN_APPS` is now grouped into four optgroups — Self-hosted apps (unchanged), Companies & brands (GitHub, Google, Microsoft, AWS, Cloudflare, Slack, Discord, Netflix, Reddit, YouTube, X, LinkedIn, Dropbox, Notion, Figma, Spotify, Apple, GitLab, Atlassian/Jira, Trello), Technology (Docker, Kubernetes, Git, Nginx, Linux, PostgreSQL, MySQL, MongoDB, Redis, Node.js), and Languages (Python, Go, Rust, Java, TypeScript, JavaScript, PHP, Ruby, Swift, Kotlin, C++)
+- Expand the tile editor's "Known app" icon picker beyond self-hosted admin consoles: `KNOWN_APPS` is now grouped into four optgroups — Self-hosted apps (unchanged), Companies & brands (Amazon, Amazon Luna, AWS, Apple, Atlassian/Jira, Cloudflare, Discord, Dropbox, Figma, GitHub, GitLab, Google, LinkedIn, Microsoft, Netflix, Notion, Reddit, Slack, Spotify, Trello, X, YouTube), Technology (Docker, Kubernetes, Git, Nginx, Linux, PostgreSQL, MySQL, MongoDB, Redis, Node.js), and Languages (Python, Go, Rust, Java, TypeScript, JavaScript, PHP, Ruby, Swift, Kotlin, C++)
 - Every new entry's icon URL was curl-verified (200) against its vendor's own site before being added, matching the existing list's bar — closes #9
 
 ## 0.6.2 (2026-12-20)
