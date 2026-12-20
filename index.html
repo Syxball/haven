@@ -57,6 +57,11 @@ body.edit .tile .clone{display:block}
 body.edit .add{display:flex}
 #addcat,#autoLayout,#addTile{display:none;margin-top:24px}
 body.edit #addcat,body.edit #autoLayout,body.edit #addTile{display:inline-block}
+.ctxmenu{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:2px;min-width:160px;padding:5px;background:var(--panel);border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ctxmenu button{width:100%;text-align:left;background:none;border-radius:8px;padding:8px 10px}
+.ctxmenu button:hover{background:var(--panel2);filter:none}
+.ctxmenu button.danger{color:var(--bad);background:none}
+.ctxmenu button.danger:hover{background:color-mix(in srgb,var(--bad) 15%,transparent)}
 dialog{border:0;border-radius:var(--r);background:var(--panel);color:var(--text);padding:22px;width:min(420px,92vw)}
 dialog::backdrop{background:#0008}
 dialog label{display:block;margin:10px 0 4px;color:var(--muted);font-size:.85rem}
@@ -413,28 +418,85 @@ function iconNode(t) {
   return box;
 }
 
+function cloneTileInPlace(cat, t) {
+  const copy = { ...t, id: uid() };
+  if (copy.x != null) { const s = nextTileSpot(); copy.x = s.x; copy.y = s.y; }
+  cat.tiles.splice(cat.tiles.indexOf(t) + 1, 0, copy);
+  save(); render();
+}
+function deleteTile(cat, t) {
+  cat.tiles = cat.tiles.filter(x => x.id !== t.id);
+  save(); render();
+}
 function tileNode(cat, t) {
   const a = el('a', { className: 'tile', href: safeUrl(t.url), draggable: editing });
   if (cfg.newtab) { a.target = '_blank'; a.rel = 'noopener'; }
   a.dataset.id = t.id;
   a.append(iconNode(t), el('div', { className: 'name', textContent: t.name }));
   const clone = el('button', { className: 'clone', textContent: '⧉', title: 'Clone' });
-  clone.onclick = e => {
-    e.preventDefault(); e.stopPropagation();
-    const copy = { ...t, id: uid() };
-    if (copy.x != null) { const s = nextTileSpot(); copy.x = s.x; copy.y = s.y; }
-    cat.tiles.splice(cat.tiles.indexOf(t) + 1, 0, copy);
-    save(); render();
-  };
+  clone.onclick = e => { e.preventDefault(); e.stopPropagation(); cloneTileInPlace(cat, t); };
   const del = el('button', { className: 'del', textContent: '×', title: 'Delete' });
-  del.onclick = e => { e.preventDefault(); e.stopPropagation(); cat.tiles = cat.tiles.filter(x => x.id !== t.id); save(); render(); };
+  del.onclick = e => { e.preventDefault(); e.stopPropagation(); deleteTile(cat, t); };
   a.append(clone, del);
   a.addEventListener('click', e => { if (editing) { e.preventDefault(); openTile(cat, t); } });
+  a.addEventListener('contextmenu', e => openTileMenu(e, cat, t));
   a.addEventListener('dragstart', e => { dragged = { catId: cat.id, id: t.id }; a.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
   a.addEventListener('dragend', () => a.classList.remove('drag'));
   a.addEventListener('dragover', e => { if (editing && dragged) e.preventDefault(); });
   a.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); dropOn(cat.id, t.id); });
   return a;
+}
+
+/* ---------- tile right-click menu ---------- */
+let ctxMenuEl = null;
+function closeCtxMenu() {
+  if (!ctxMenuEl) return;
+  ctxMenuEl.remove();
+  ctxMenuEl = null;
+  document.removeEventListener('click', closeCtxMenu, true);
+  document.removeEventListener('contextmenu', closeCtxMenu, true);
+  document.removeEventListener('keydown', ctxMenuEsc, true);
+}
+function ctxMenuEsc(e) { if (e.key === 'Escape') closeCtxMenu(); }
+function copyText(text) {
+  const done = () => toast('Link copied');
+  const fallback = () => {
+    const ta = el('textarea', { value: text });
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed'); }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+function openTileMenu(e, cat, t) {
+  e.preventDefault();
+  closeCtxMenu();
+  const mk = (label, fn, danger) => {
+    const b = el('button', { textContent: label, className: danger ? 'danger' : '' });
+    b.onclick = () => { closeCtxMenu(); fn(); };
+    return b;
+  };
+  const items = [
+    mk('Open in new tab', () => window.open(safeUrl(t.url), '_blank', 'noopener')),
+    mk('Copy link', () => copyText(t.url)),
+    mk('Duplicate', () => cloneTileInPlace(cat, t)),
+  ];
+  if (editing) items.push(mk('Edit', () => openTile(cat, t)), mk('Delete', () => deleteTile(cat, t), true));
+  const menu = el('div', { className: 'ctxmenu' }, ...items);
+  menu.style.visibility = 'hidden';
+  document.body.append(menu);
+  ctxMenuEl = menu;
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - mw - 4)) + 'px';
+  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - mh - 4)) + 'px';
+  menu.style.visibility = 'visible';
+  setTimeout(() => {
+    document.addEventListener('click', closeCtxMenu, true);
+    document.addEventListener('contextmenu', closeCtxMenu, true);
+    document.addEventListener('keydown', ctxMenuEsc, true);
+  }, 0);
 }
 
 let dragged = null;

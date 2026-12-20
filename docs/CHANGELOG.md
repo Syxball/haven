@@ -1,3 +1,8 @@
+## 0.9.0 (2026-12-20)
+
+- Right-click (or long-press-equivalent) a tile for a small floating menu, dismissed on outside click, Escape, or another right-click: Open in new tab, Copy link (Clipboard API with an `execCommand('copy')` fallback for `file://` pages), and Duplicate are always available; Edit and Delete are added only while in edit mode, matching how those two already behave everywhere else
+- Extracted `cloneTileInPlace`/`deleteTile` out of the tile's own Clone/Delete buttons so the context menu and the buttons share one code path — closes #16
+
 ## 0.8.0 (2026-12-20)
 
 - Tile tools gain a Clone (⧉) button next to Delete, inserting a copy right after the original (fresh ID; standalone tiles get a new collision-free spot) — closes #14
