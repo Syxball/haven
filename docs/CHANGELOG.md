@@ -1,3 +1,10 @@
+## 0.6.1 (2026-12-20)
+
+- Security: add a `safeUrl`/`isHttpUrl` helper restricting navigation to `http:`/`https:` schemes only; applied to tile `href` rendering, scratchpad row clicks, and the search bar's final URL (also guards against a malicious `cfg.engine`)
+- The tile dialog and scratchpad "add" form now reject a non-http(s) URL outright instead of saving it
+- JSON import sanitizes every tile/scratchpad `url` and falls back `cfg.engine` to the default if either isn't a valid http(s) URL (closes #5)
+- Settings: move the "Reset" button out of the Export/Import row into its own clearly labeled "Reset to defaults" section at the bottom of the dialog
+
 ## 0.6.0 (2026-12-19)
 
 - Remove the clock/date display and the 12/24-hour setting; tighten header spacing so content sits higher
