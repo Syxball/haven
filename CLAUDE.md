@@ -2,14 +2,14 @@ See [project-conventions.md](../project-conventions.md) for the docs/versioning 
 
 ## Repo-specific override: GitHub Issues, no docs/TODO.md
 
-New features, enhancements, and bug reports are tracked as [GitHub Issues](https://github.com/Syxball/html-startup-page/issues) on `Syxball/html-startup-page` (labels: `feature`, `enhancement`, `bug`). The `RELEASE-CHECKLIST.md` convention (noting completed work in Section 1 at release time) still applies.
+New features, enhancements, and bug reports are tracked as [GitHub Issues](https://github.com/Syxball/haven/issues) on `Syxball/haven` (labels: `feature`, `enhancement`, `bug`). The `RELEASE-CHECKLIST.md` convention (noting completed work in Section 1 at release time) still applies.
 
 ## HTML adaptation
 
 This is a single-file static web page (no build step, no server), not a Python project, so the Python-specific parts of project-conventions.md (`src/`, `run.sh`/`test.sh`, venv paths, `tests/` layout) don't apply.
 
 ```
-html-startup-page/
+haven/
 ├── index.html      # the whole app: HTML, CSS and JS inline, no dependencies
 ├── docs/           # CHANGELOG, DOCUMENTATION, RELEASE-CHECKLIST, completed/, superpowers/
 ├── README.md

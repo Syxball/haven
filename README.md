@@ -1,4 +1,4 @@
-# html-startup-page
+# haven
 
 A local, self-contained startup page / dashboard in the spirit of Homarr: a single `index.html` you open in your browser. Groups of bookmarks as tiles, fully customisable, with settings saved as JSON so they move easily between machines.
 
@@ -22,7 +22,7 @@ A local, self-contained startup page / dashboard in the spirit of Homarr: a sing
 | [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) | Current release checklist |
 | [CLAUDE.md](CLAUDE.md) | Project conventions for this HTML project |
 
-Open features, bugs and improvements are tracked as [GitHub Issues](https://github.com/Syxball/html-startup-page/issues), not a TODO.md.
+Open features, bugs and improvements are tracked as [GitHub Issues](https://github.com/Syxball/haven/issues), not a TODO.md.
 
 ## Running
 
