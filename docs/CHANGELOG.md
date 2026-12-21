@@ -1,3 +1,7 @@
+## 1.0.0 (2026-12-21)
+
+- Version bumped to 1.0.0 as part of renaming the project (and its GitHub repo) from `html-startup-page` to **haven**; no functional changes
+
 ## 0.10.0 (2026-12-20)
 
 - New tile type: "Copy text" (`type: 'copy'`), alongside the existing "Link" type, selectable in the tile dialog. A copy tile stores `text` instead of `url` and renders as a `<button>` (not an `<a>`), so clicking it copies the stored text to the clipboard rather than navigating — useful for IPs, SSH commands, canned responses

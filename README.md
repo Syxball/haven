@@ -46,5 +46,6 @@ Open `index.html` in a browser (and set it as your homepage if you like). Your t
 | 0.8.0 | 2026-12-20 | Stephen | Clone a single tile or a whole group (not just tabs); export a single tab or group as its own JSON file and import it back in (auto-detected alongside full-config import) |
 | 0.9.0 | 2026-12-20 | Stephen | Right-click a tile for a quick menu: Open in new tab, Copy link, Duplicate always available; Edit and Delete added when in edit mode |
 | 0.10.0 | 2026-12-20 | Stephen | New tile type: "Copy text" tiles copy a stored value (IP, command, snippet) to the clipboard on click instead of navigating; switch between Link/Copy text in the tile dialog |
+| 1.0.0 | 2026-12-21 | Stephen | Version bumped to 1.0.0 as part of renaming the project (and its GitHub repo) from html-startup-page to Haven; no functional changes |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._
