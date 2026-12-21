@@ -2,7 +2,7 @@
 
 ## 1. New this release
 
-- [ ] Single-file page opens from disk with no errors - manual: open `index.html` in Firefox and check the browser console is clean
+- [ ] Single-file page opens from disk with no errors - manual: open `haven.html` in Firefox and check the browser console is clean
 - [ ] Tiles: add, edit, delete, and drag between groups; icons from emoji, URL and favicon - manual
 - [ ] Groups in bordered boxes; move by heading drag, resize via corner handle, Auto size, Reset layout - manual: confirm positions and sizes survive a reload
 - [ ] Configurable icon size (default 20px) - manual: slider updates live and persists

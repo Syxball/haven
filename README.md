@@ -1,6 +1,6 @@
 # haven
 
-A local, self-contained startup page / dashboard in the spirit of Homarr: a single `index.html` you open in your browser. Groups of bookmarks as tiles, fully customisable, with settings saved as JSON so they move easily between machines.
+A local, self-contained startup page / dashboard in the spirit of Homarr: a single `haven.html` you open in your browser. Groups of bookmarks as tiles, fully customisable, with settings saved as JSON so they move easily between machines.
 
 ## Key Features
 
@@ -26,7 +26,7 @@ Open features, bugs and improvements are tracked as [GitHub Issues](https://gith
 
 ## Running
 
-Open `index.html` in a browser (and set it as your homepage if you like). Your tiles and settings are saved in that browser; use Settings > Export JSON to move them elsewhere. Personal config exports are gitignored.
+Open `haven.html` in a browser (and set it as your homepage if you like). Your tiles and settings are saved in that browser; use Settings > Export JSON to move them elsewhere. Personal config exports are gitignored.
 
 ## Version History
 

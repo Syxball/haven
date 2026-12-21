@@ -2,7 +2,7 @@
 
 ## Overview
 
-A local startup page: one `index.html` that shows your bookmarks as tiles inside movable, resizable group boxes, with a clock and search bar. No server or install needed. Open the file in a browser.
+A local startup page: one `haven.html` that shows your bookmarks as tiles inside movable, resizable group boxes, with a clock and search bar. No server or install needed. Open the file in a browser.
 
 ## Feature Guide
 
@@ -22,11 +22,11 @@ A local startup page: one `index.html` that shows your bookmarks as tiles inside
 
 | Part | Responsibility |
 |------|-----------------|
-| `index.html` (CSS) | Themes via CSS variables, group boxes, tile grid, dialogs |
-| `index.html` (config) | `DEFAULT()` sample config, load/save to localStorage, snapshots |
-| `index.html` (render) | Builds groups and tiles, edit mode, tile drag and drop |
-| `index.html` (layout) | Group move (pointer events) and resize (ResizeObserver) persistence |
-| `index.html` (settings) | Settings dialog, JSON export/import, backups, reminder, optional autosave file |
+| `haven.html` (CSS) | Themes via CSS variables, group boxes, tile grid, dialogs |
+| `haven.html` (config) | `DEFAULT()` sample config, load/save to localStorage, snapshots |
+| `haven.html` (render) | Builds groups and tiles, edit mode, tile drag and drop |
+| `haven.html` (layout) | Group move (pointer events) and resize (ResizeObserver) persistence |
+| `haven.html` (settings) | Settings dialog, JSON export/import, backups, reminder, optional autosave file |
 
 ## Config format
 
@@ -34,4 +34,4 @@ Exported JSON contains: `version`, `engine`, `theme`, `clock`, `newtab`, `backup
 
 ## Running
 
-Open `index.html` in a browser. See [CLAUDE.md](../CLAUDE.md) for project conventions.
+Open `haven.html` in a browser. See [CLAUDE.md](../CLAUDE.md) for project conventions.

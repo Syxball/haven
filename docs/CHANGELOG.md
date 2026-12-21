@@ -1,3 +1,8 @@
+## 1.0.1 (2026-12-21)
+
+- Branding: browser tab title changed from "Start" to "Haven"; favicon changed from 🏠 to 🏮 (lantern)
+- Renamed `index.html` to `haven.html`, matching the project's new name
+
 ## 1.0.0 (2026-12-21)
 
 - Version bumped to 1.0.0 as part of renaming the project (and its GitHub repo) from `html-startup-page` to **haven**; no functional changes
