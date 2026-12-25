@@ -1,3 +1,9 @@
+## 1.1.0 (2026-12-25)
+
+- Security/privacy: automatic favicon lookup for tiles without an icon is now off by default, behind a new Settings toggle ("Automatically look up icons for tiles without one set"). Previously every tile without a manually-set icon silently probed its origin's `favicon.ico`/`apple-touch-icon.png`/etc. on every render, revealing visits to those sites just by opening this page — closes #7
+- Import sanitizes the new `autoFavicon` setting to a boolean
+- Default sample "GitHub" tile now ships with an explicit icon URL instead of relying on the (now off) favicon lookup
+
 ## 1.0.1 (2026-12-21)
 
 - Branding: browser tab title changed from "Start" to "Haven"; favicon changed from 🏠 to 🏮 (lantern)

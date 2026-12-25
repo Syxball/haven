@@ -12,6 +12,7 @@ A local, self-contained startup page / dashboard in the spirit of Homarr: a sing
 - Themes: Dark, Light, Catppuccin Mocha
 - Settings stored in the browser and exportable/importable as JSON
 - Safety nets: 30 rolling automatic backups, backup reminder every N days, optional autosave file (Chromium browsers only)
+- Privacy: automatic favicon lookup for unset tile icons is off by default, since it would otherwise ping every tile's site on each page load
 
 ## Documents
 
@@ -47,5 +48,6 @@ Open `haven.html` in a browser (and set it as your homepage if you like). Your t
 | 0.9.0 | 2026-12-20 | Stephen | Right-click a tile for a quick menu: Open in new tab, Copy link, Duplicate always available; Edit and Delete added when in edit mode |
 | 0.10.0 | 2026-12-20 | Stephen | New tile type: "Copy text" tiles copy a stored value (IP, command, snippet) to the clipboard on click instead of navigating; switch between Link/Copy text in the tile dialog |
 | 1.0.0 | 2026-12-21 | Stephen | Version bumped to 1.0.0 as part of renaming the project (and its GitHub repo) from html-startup-page to Haven; no functional changes |
+| 1.1.0 | 2026-12-25 | Stephen | Automatic favicon lookup for tiles without an icon is now off by default (new Settings toggle to turn it back on) — fixes a privacy leak where every page load pinged every bookmarked site |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._

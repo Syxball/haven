@@ -151,6 +151,7 @@ body.edit .tabbtn .tools{display:flex}
   <label class="chk"><input type="checkbox" name="newtab"> Open links in new tab</label>
   <label class="chk"><input type="checkbox" name="searchNewtab"> Open search bar results in new tab</label>
   <label class="chk"><input type="checkbox" name="scratchKeep"> Keep links in scratchpad after adding to board</label>
+  <label class="chk"><input type="checkbox" name="autoFavicon"> Automatically look up icons for tiles without one set (makes a request to each site every time this page loads)</label>
   <hr style="border:0;border-top:1px solid var(--panel2);margin:16px 0">
   <div class="bar">
     <button type="button" id="exportBtn">Export JSON</button>
@@ -192,7 +193,7 @@ const DEFAULT = () => {
         { id: uid(), name: 'Synology', url: 'http://synology.local:5000', icon: '🗄️' }
       ]},
       { id: uid(), name: 'Tools', tiles: [
-        { id: uid(), name: 'GitHub', url: 'https://github.com', icon: '' },
+        { id: uid(), name: 'GitHub', url: 'https://github.com', icon: 'https://github.githubassets.com/favicons/favicon.svg' },
         { id: uid(), name: 'AWS Console', url: 'https://console.aws.amazon.com', icon: '☁️' }
       ]}
     ]
@@ -200,7 +201,7 @@ const DEFAULT = () => {
   return {
     version: 2,
     engine: 'https://www.google.com/search?q=',
-    theme: 'dark', newtab: false, searchNewtab: false, scratchKeep: false, backupDays: 7, iconSize: 20,
+    theme: 'dark', newtab: false, searchNewtab: false, scratchKeep: false, autoFavicon: false, backupDays: 7, iconSize: 20,
     scratchpad: [],
     activeTab: home.id,
     tabs: [home]
@@ -404,10 +405,13 @@ function iconNode(t) {
     }
     return box;
   }
+  if (!cfg.autoFavicon) { fallback(); return box; }
   let origin = '';
   try { origin = new URL(t.url).origin; } catch (e) {}
   if (!origin) { fallback(); return box; }
   // No icon set: try common favicon paths in turn before giving up to the letter fallback.
+  // Off by default (cfg.autoFavicon): this makes a request to the tile's own origin on every render,
+  // which reveals you have it bookmarked just by opening this page.
   const candidates = [
     origin + '/favicon.ico',
     origin + '/apple-touch-icon.png',
@@ -993,7 +997,7 @@ $('#autoLayout').onclick = () => {
 $('#setBtn').onclick = () => {
   const f = $('#setForm');
   f.engine.value = cfg.engine; f.theme.value = cfg.theme;
-  f.newtab.checked = !!cfg.newtab; f.searchNewtab.checked = !!cfg.searchNewtab; f.scratchKeep.checked = !!cfg.scratchKeep; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
+  f.newtab.checked = !!cfg.newtab; f.searchNewtab.checked = !!cfg.searchNewtab; f.scratchKeep.checked = !!cfg.scratchKeep; f.autoFavicon.checked = !!cfg.autoFavicon; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
   lastExpText(); fillBackups(); linkInfo();
   $('#setDlg').showModal();
 };
@@ -1006,6 +1010,7 @@ $('#setForm').addEventListener('change', () => {
   const f = $('#setForm');
   cfg.engine = f.engine.value; cfg.theme = f.theme.value;
   cfg.newtab = f.newtab.checked; cfg.searchNewtab = f.searchNewtab.checked; cfg.scratchKeep = f.scratchKeep.checked;
+  cfg.autoFavicon = f.autoFavicon.checked;
   cfg.iconSize = +f.iconSize.value || 20; $('#icoVal').textContent = cfg.iconSize;
   cfg.backupDays = Math.max(0, parseInt(f.backupDays.value, 10) || 0);
   save(); render();
@@ -1034,6 +1039,7 @@ $('#file').onchange = async e => {
     if (!data.tabs.some(t => t.id === data.activeTab)) data.activeTab = data.tabs[0].id;
     data.scratchpad = (data.scratchpad || []).map(s => ({ id: s.id || uid(), name: s.name || '', url: safeUrl(s.url || '#'), icon: s.icon || '' }));
     if (!isHttpUrl(data.engine)) delete data.engine;
+    data.autoFavicon = !!data.autoFavicon;
     cfg = Object.assign(DEFAULT(), data); delete cfg.status;
     save(); render(); toast('Imported');
   } catch (err) { toast('Invalid JSON config'); }
