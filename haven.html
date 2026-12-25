@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Hardens against unexpected code execution (e.g. a crafted import triggering eval, an injected
+     <script>/<object>, or a hijacked <base>). Not a "no network calls" policy: img-src stays open
+     to http(s)/data so the favicon chain, image-URL icons and Known-app vendor icons keep working,
+     and script/style-src need 'unsafe-inline' since everything here is one inline file with no
+     build step. Loosen a directive here only alongside the feature that needs it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src http: https: data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none';">
 <title>Haven</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏮</text></svg>">
 <style>

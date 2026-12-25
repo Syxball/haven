@@ -1,3 +1,8 @@
+## 1.1.4 (2026-12-25)
+
+- Security: add a Content-Security-Policy meta tag hardening against unexpected code execution (`script-src`/`object-src`/`base-uri`/`form-action`/`frame-src`/`worker-src`/`manifest-src` locked down, no `'unsafe-eval'`) while explicitly keeping `img-src` open to `http:`/`https:`/`data:` so the favicon fallback chain, image-URL icons and Known-app vendor icons keep working. `script-src`/`style-src` still need `'unsafe-inline'` since the whole app is one inline file with no build step — see issue #36 for the reasoning
+- Not a "no network calls" policy (the app intentionally makes some for icons); narrower than originally filed — see the issue's comments
+
 ## 1.1.3 (2026-12-25)
 
 - Security: JSON import now rejects a file over 5 MB before parsing it, with a clear message, instead of failing later (or silently) once it's too big to fit in localStorage
