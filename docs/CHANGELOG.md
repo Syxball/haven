@@ -1,3 +1,7 @@
+## 1.2.1 (2026-12-25)
+
+- Remove the inline Clone/Delete overlay buttons that used to sit on a tile's corners while unlocked — redundant now that the right-click menu's Edit/Delete/Duplicate work regardless of lock state, which is the one way to reach them
+
 ## 1.2.0 (2026-12-25)
 
 - Replace the "Edit"/"Done" text button with a lock icon (🔒/🔓) next to Settings, and split what it gates: **locked** (default) now leaves every content action available — add/edit/delete/clone a tile, rename/clone/export/delete a group, rename/clone/export/delete a tab, and the right-click menu's Edit/Delete items (previously edit-mode-only). **Unlocked** is reserved for structural changes only: dragging tiles/groups to move them, resizing a group, dragging tiles between groups, tab drag-reorder, standalone-tile arrow-key nudging, and Auto size / Reset layout

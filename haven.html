@@ -56,10 +56,6 @@ body.unlocked .cat h2{cursor:move;user-select:none;-webkit-user-select:none;touc
 .tile .name{font-size:.9rem;font-weight:500;word-break:break-word}
 body.unlocked .tile{cursor:grab;outline:1px dashed var(--muted)}
 .tile.drag{opacity:.4}
-.tile .del{display:none;position:absolute;bottom:4px;right:4px;padding:0 7px;font-size:.8rem;background:var(--bad);color:#fff}
-body.unlocked .tile .del{display:block}
-.tile .clone{display:none;position:absolute;bottom:4px;left:4px;padding:0 7px;font-size:.8rem;background:var(--panel2);color:var(--text)}
-body.unlocked .tile .clone{display:block}
 .add{display:flex;align-items:center;justify-content:center;min-height:64px;border:2px dashed var(--muted);border-radius:var(--r);color:var(--muted);background:none}
 #addcat,#addTile{display:inline-block;margin-top:24px}
 #autoLayout{display:none;margin-top:24px}
@@ -497,11 +493,6 @@ function tileNode(cat, t) {
   if (!isCopy && cfg.newtab) { a.target = '_blank'; a.rel = 'noopener'; }
   a.dataset.id = t.id;
   a.append(iconNode(t), el('div', { className: 'name', textContent: t.name }));
-  const clone = el('button', { className: 'clone', textContent: '⧉', title: 'Clone' });
-  clone.onclick = e => { e.preventDefault(); e.stopPropagation(); cloneTileInPlace(cat, t); };
-  const del = el('button', { className: 'del', textContent: '×', title: 'Delete' });
-  del.onclick = e => { e.preventDefault(); e.stopPropagation(); deleteTile(cat, t); };
-  a.append(clone, del);
   a.addEventListener('click', e => {
     if (unlocked) { e.preventDefault(); openTile(cat, t); return; }
     if (isCopy) { e.preventDefault(); copyText(t.text || ''); }
