@@ -31,19 +31,12 @@ button.danger{background:var(--bad);color:#fff}
 .badge.on{display:block}
 main{padding:20px 32px 64px}
 h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,var(--muted) 30%,transparent);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-h2 .tools{display:none;gap:4px;margin-left:8px}
-.cat h2:hover .tools,.cat h2:focus-within .tools{display:flex}
-h2 .tools{flex-wrap:wrap}
-h2 .tools button{padding:2px 8px;font-size:.75rem;white-space:nowrap;cursor:pointer}
-h2 .tools button.struct{display:none}
-body.unlocked h2 .tools button.struct{display:inline-block}
 .cat{background:var(--panel);border:1px solid var(--panel2);border-radius:var(--r);padding:16px 18px 18px;margin:0;width:380px;max-width:100%;min-width:160px;min-height:90px;overflow:auto;flex:0 0 auto}
 body.unlocked .cat{resize:both}
 #main{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;position:relative}
 body.unlocked #main{background-image:radial-gradient(circle,color-mix(in srgb,var(--muted) 50%,transparent) 1.5px,transparent 1.5px);background-size:20px 20px}
 #main.free{display:block}
 #main.free .cat{position:absolute;max-width:none}
-#main.free h2 .tools button[title^=Move]{display:none}
 body.unlocked .cat h2{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
 .cat.moving{box-shadow:0 10px 30px #0008;opacity:.92}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--icon) * 2 + 60px),1fr));gap:12px;min-height:20px}
@@ -56,7 +49,6 @@ body.unlocked .cat h2{cursor:move;user-select:none;-webkit-user-select:none;touc
 .tile .name{font-size:.9rem;font-weight:500;word-break:break-word}
 body.unlocked .tile{cursor:grab;outline:1px dashed var(--muted)}
 .tile.drag{opacity:.4}
-.add{display:flex;align-items:center;justify-content:center;min-height:64px;border:2px dashed var(--muted);border-radius:var(--r);color:var(--muted);background:none}
 #addcat,#addTile{display:inline-block;margin-top:24px}
 #autoLayout{display:none;margin-top:24px}
 body.unlocked #autoLayout{display:inline-block}
@@ -530,6 +522,7 @@ function copyText(text, msg) {
 }
 function openTileMenu(e, cat, t) {
   e.preventDefault();
+  e.stopPropagation();
   closeCtxMenu();
   const mk = (label, fn, danger) => {
     const b = el('button', { textContent: label, className: danger ? 'danger' : '' });
@@ -545,6 +538,39 @@ function openTileMenu(e, cat, t) {
     mk('Duplicate', () => cloneTileInPlace(cat, t)),
   ];
   items.push(mk('Edit', () => openTile(cat, t)), mk('Delete', () => deleteTile(cat, t), true));
+  const menu = el('div', { className: 'ctxmenu' }, ...items);
+  menu.style.visibility = 'hidden';
+  document.body.append(menu);
+  ctxMenuEl = menu;
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - mw - 4)) + 'px';
+  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - mh - 4)) + 'px';
+  menu.style.visibility = 'visible';
+  setTimeout(() => {
+    document.addEventListener('click', closeCtxMenu, true);
+    document.addEventListener('contextmenu', closeCtxMenu, true);
+    document.addEventListener('keydown', ctxMenuEsc, true);
+  }, 0);
+}
+function openGroupMenu(e, tab, cat, i) {
+  e.preventDefault();
+  closeCtxMenu();
+  const mk = (label, fn, danger) => {
+    const b = el('button', { textContent: label, className: danger ? 'danger' : '' });
+    b.onclick = () => { closeCtxMenu(); fn(); };
+    return b;
+  };
+  const items = [mk('Add tile', () => openTile(cat, null))];
+  if (unlocked) {
+    if (!tab.freeLayout) items.push(mk('Move up', () => moveCat(i, -1)), mk('Move down', () => moveCat(i, 1)));
+    items.push(mk('Auto size', () => { delete cat.w; delete cat.h; save(true); render(); }));
+  }
+  items.push(
+    mk('Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
+    mk('Clone', () => cloneCategory(tab, cat, i)),
+    mk('Export', () => doExportCategory(cat)),
+    mk('Delete', () => deleteCategory(tab, cat, i), true)
+  );
   const menu = el('div', { className: 'ctxmenu' }, ...items);
   menu.style.visibility = 'hidden';
   document.body.append(menu);
@@ -636,7 +662,7 @@ let mv = null, zTop = 10;
 document.addEventListener('pointerdown', e => {
   if (!unlocked || e.button !== 0) return;
   const h = e.target.closest && e.target.closest('h2');
-  if (!h || e.target.closest('.tools')) return;
+  if (!h) return;
   const sec = h.closest('.cat');
   if (!sec || !sec._cat) return;
   const main = $('#main');
@@ -713,27 +739,13 @@ function render() {
   if (!Array.isArray(tab.tiles)) tab.tiles = [];
   tab.categories.forEach((cat, i) => {
     const h = el('h2', {}, cat.name);
-    const tools = el('span', { className: 'tools' });
-    const mk = (label, title, fn, struct) => { const b = el('button', { textContent: label, title, className: struct ? 'struct' : '' }); b.onclick = fn; return b; };
-    tools.append(
-      mk('↑', 'Move up', () => moveCat(i, -1), true),
-      mk('↓', 'Move down', () => moveCat(i, 1), true),
-      mk('Auto size', 'Reset to automatic size', () => { delete cat.w; delete cat.h; save(true); render(); }, true),
-      mk('Rename', 'Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
-      mk('Clone', 'Clone this group', () => cloneCategory(tab, cat, i)),
-      mk('Export', 'Export this group as JSON', () => doExportCategory(cat)),
-      mk('Delete', 'Delete', () => deleteCategory(tab, cat, i))
-    );
-    h.append(tools);
     const grid = el('div', { className: 'grid' });
     grid.addEventListener('dragover', e => { if (unlocked && dragged) e.preventDefault(); });
     grid.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); dropOn(cat.id, null); });
     cat.tiles.forEach(t => grid.append(tileNode(cat, t)));
-    const add = el('button', { className: 'add', textContent: '+ Add tile' });
-    add.onclick = () => openTile(cat, null);
-    grid.append(add);
     const sec = el('section', { className: 'cat' }, h, grid);
     sec._cat = cat;
+    sec.addEventListener('contextmenu', e => openGroupMenu(e, tab, cat, i));
     if (cat.w) sec.style.width = cat.w + 'px';
     if (cat.h) sec.style.height = cat.h + 'px';
     if (tab.freeLayout) { sec.style.left = (cat.x || 0) + 'px'; sec.style.top = (cat.y || 0) + 'px'; }

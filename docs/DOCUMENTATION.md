@@ -7,8 +7,8 @@ A local startup page: one `haven.html` that shows your bookmarks as tiles inside
 ## Feature Guide
 
 - **Lock icon (next to Settings):** locked (default) is normal use. Content actions — add, edit, delete, clone, rename, export — work either way. Unlocking is only needed for moving, resizing or reordering things.
-- **Tiles:** "+ Add tile" in a group (or the header's "+ Add link") works locked or unlocked. Icon can be an emoji, an image URL, or blank to fall back to the first letter — or, with automatic favicon lookup turned on, the site's own favicon (see Privacy below). Right-click a tile for Edit/Delete/Duplicate (plus Open in new tab, Copy link) regardless of lock state — that's the only way to edit/delete a tile; there's no separate always-visible button for it.
-- **Groups:** hover a group's heading to reveal its tools. Rename, Clone, Export and Delete work locked or unlocked; Move up/down and "Auto size" need unlocking. "+ Add category" adds a new group either way.
+- **Tiles:** right-click anywhere in a group (or the header's "+ Add link") to add a tile — there's no separate always-visible "+ Add tile" button. Icon can be an emoji, an image URL, or blank to fall back to the first letter — or, with automatic favicon lookup turned on, the site's own favicon (see Privacy below). Right-click a tile itself for Edit/Delete/Duplicate (plus Open in new tab, Copy link) regardless of lock state — that's the only way to edit/delete a tile.
+- **Groups:** right-click anywhere in a group (its heading or its empty space) for its menu: Add tile, Rename, Clone, Export, Delete work locked or unlocked; Move up/down and "Auto size" only appear while unlocked. "+ Add category" (at the bottom of the board) adds a new group either way.
 - **Move groups:** unlock, then drag a group by its heading. Positions snap to a 10px grid. "Reset layout" (unlock-only) returns to the automatic wrapping layout and keeps sizes.
 - **Resize groups:** unlock, then drag the corner handle at the bottom-right of a group. Narrow a group to get columns of tiles (for example 2 across by 3 down).
 - **Reorder tiles:** unlock, then drag tiles within a group or onto another group.

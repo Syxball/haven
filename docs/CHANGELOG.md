@@ -1,3 +1,9 @@
+## 1.2.2 (2026-12-25)
+
+- Remove each group's "+ Add tile" button; right-click anywhere in a group (its heading or its empty space) instead, for a new menu with Add tile, Rename, Clone, Export, Delete (always), plus Move up/down and Auto size (while unlocked)
+- Group tools no longer appear as a hover-revealed button row on the heading — they're entirely in that right-click menu now
+- Right-clicking a tile no longer also opens the group's menu underneath it
+
 ## 1.2.1 (2026-12-25)
 
 - Remove the inline Clone/Delete overlay buttons that used to sit on a tile's corners while unlocked — redundant now that the right-click menu's Edit/Delete/Duplicate work regardless of lock state, which is the one way to reach them
