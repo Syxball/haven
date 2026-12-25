@@ -7,7 +7,7 @@ A local, self-contained startup page / dashboard in the spirit of Homarr: a sing
 - Single file, no server, no build, no dependencies
 - Groups (categories) in bordered boxes: drag to move anywhere, resize both ways, tiles wrap inside
 - Tiles with emoji, image URL or favicon icons; configurable icon size (default 20px)
-- Edit mode: add, edit, delete and drag tiles between groups; add, rename and delete groups
+- Lock icon: add, edit, delete, rename, clone and export tiles/groups/tabs anytime (locked or not); the lock itself only gates moving, resizing and reordering
 - Search bar with a choice of search engine; known-app/brand/tech/language icon picker for tiles
 - Themes: Dark, Light, Catppuccin Mocha
 - Settings stored in the browser and exportable/importable as JSON
@@ -49,5 +49,6 @@ Open `haven.html` in a browser (and set it as your homepage if you like). Your t
 | 0.10.0 | 2026-12-20 | Stephen | New tile type: "Copy text" tiles copy a stored value (IP, command, snippet) to the clipboard on click instead of navigating; switch between Link/Copy text in the tile dialog |
 | 1.0.0 | 2026-12-21 | Stephen | Version bumped to 1.0.0 as part of renaming the project (and its GitHub repo) from html-startup-page to Haven; no functional changes |
 | 1.1.0 | 2026-12-25 | Stephen | Automatic favicon lookup for tiles without an icon is now off by default (new Settings toggle to turn it back on) — fixes a privacy leak where every page load pinged every bookmarked site |
+| 1.2.0 | 2026-12-25 | Stephen | Replace the Edit button with a lock icon; content actions (add/edit/delete/clone/rename/export) now work whether locked or not, and unlocking is reserved for moving, resizing and reordering |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._

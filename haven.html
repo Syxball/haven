@@ -32,18 +32,19 @@ button.danger{background:var(--bad);color:#fff}
 main{padding:20px 32px 64px}
 h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,var(--muted) 30%,transparent);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 h2 .tools{display:none;gap:4px;margin-left:8px}
-body.edit h2 .tools{display:flex}
+.cat h2:hover .tools,.cat h2:focus-within .tools{display:flex}
 h2 .tools{flex-wrap:wrap}
-h2 .tools button{padding:2px 8px;font-size:.75rem;white-space:nowrap}
+h2 .tools button{padding:2px 8px;font-size:.75rem;white-space:nowrap;cursor:pointer}
+h2 .tools button.struct{display:none}
+body.unlocked h2 .tools button.struct{display:inline-block}
 .cat{background:var(--panel);border:1px solid var(--panel2);border-radius:var(--r);padding:16px 18px 18px;margin:0;width:380px;max-width:100%;min-width:160px;min-height:90px;overflow:auto;flex:0 0 auto}
-body.edit .cat{resize:both}
+body.unlocked .cat{resize:both}
 #main{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;position:relative}
-body.edit #main{background-image:radial-gradient(circle,color-mix(in srgb,var(--muted) 50%,transparent) 1.5px,transparent 1.5px);background-size:20px 20px}
+body.unlocked #main{background-image:radial-gradient(circle,color-mix(in srgb,var(--muted) 50%,transparent) 1.5px,transparent 1.5px);background-size:20px 20px}
 #main.free{display:block}
 #main.free .cat{position:absolute;max-width:none}
 #main.free h2 .tools button[title^=Move]{display:none}
-body.edit .cat h2{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
-body.edit .cat h2 .tools button{cursor:pointer}
+body.unlocked .cat h2{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
 .cat.moving{box-shadow:0 10px 30px #0008;opacity:.92}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--icon) * 2 + 60px),1fr));gap:12px;min-height:20px}
 .tile.loose{position:absolute;width:92px;z-index:1}
@@ -53,16 +54,16 @@ body.edit .cat h2 .tools button{cursor:pointer}
 .tile .ico{width:var(--icon);height:var(--icon);display:grid;place-items:center;font-size:calc(var(--icon) * .75);border-radius:calc(var(--icon) * .2);overflow:hidden}
 .tile .ico img{width:100%;height:100%;object-fit:contain}
 .tile .name{font-size:.9rem;font-weight:500;word-break:break-word}
-body.edit .tile{cursor:grab;outline:1px dashed var(--muted)}
+body.unlocked .tile{cursor:grab;outline:1px dashed var(--muted)}
 .tile.drag{opacity:.4}
 .tile .del{display:none;position:absolute;bottom:4px;right:4px;padding:0 7px;font-size:.8rem;background:var(--bad);color:#fff}
-body.edit .tile .del{display:block}
+body.unlocked .tile .del{display:block}
 .tile .clone{display:none;position:absolute;bottom:4px;left:4px;padding:0 7px;font-size:.8rem;background:var(--panel2);color:var(--text)}
-body.edit .tile .clone{display:block}
-.add{display:none;align-items:center;justify-content:center;min-height:64px;border:2px dashed var(--muted);border-radius:var(--r);color:var(--muted);background:none}
-body.edit .add{display:flex}
-#addcat,#autoLayout,#addTile{display:none;margin-top:24px}
-body.edit #addcat,body.edit #autoLayout,body.edit #addTile{display:inline-block}
+body.unlocked .tile .clone{display:block}
+.add{display:flex;align-items:center;justify-content:center;min-height:64px;border:2px dashed var(--muted);border-radius:var(--r);color:var(--muted);background:none}
+#addcat,#addTile{display:inline-block;margin-top:24px}
+#autoLayout{display:none;margin-top:24px}
+body.unlocked #autoLayout{display:inline-block}
 .ctxmenu{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:2px;min-width:160px;padding:5px;background:var(--panel);border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ctxmenu button{width:100%;text-align:left;background:none;border-radius:8px;padding:8px 10px}
 .ctxmenu button:hover{background:var(--panel2);filter:none}
@@ -95,8 +96,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .tabbtn.active{background:var(--accent);color:#fff}
 .tabbtn.drag{opacity:.4}
 .tabbtn .tools{display:none;gap:2px;flex:none}
-body.edit .tabbtn .tools{display:flex}
-.tabbtn .tools button{padding:1px 6px;font-size:.7rem}
+.tabbtn:hover .tools,.tabbtn:focus-within .tools{display:flex}
+.tabbtn .tools button{padding:1px 6px;font-size:.7rem;cursor:pointer}
 #addTab{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:10px;background:none;border:1px dashed var(--muted);color:var(--muted);flex:0 0 auto;font-size:1.1rem;line-height:1}
 </style>
 </head>
@@ -109,8 +110,8 @@ body.edit .tabbtn .tools{display:flex}
     <button id="resumeBtn" class="primary" hidden>Resume autosave</button>
     <button id="scratchBtn">Scratchpad<span id="scratchCount" class="badge"></span></button>
     <button id="addLinkBtn">+ Add link</button>
-    <button id="editBtn">Edit</button>
     <button id="setBtn">Settings</button>
+    <button id="lockBtn">🔒</button>
   </div>
 </header>
 <main id="main"></main>
@@ -227,7 +228,7 @@ function migrateConfig(data) {
 }
 
 let cfg = load();
-let editing = false;
+let unlocked = false;
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -432,9 +433,10 @@ $('#search').addEventListener('submit', e => {
 function applyMode() {
   document.documentElement.dataset.theme = cfg.theme;
   document.documentElement.style.setProperty('--icon', (cfg.iconSize || 20) + 'px');
-  document.body.classList.toggle('edit', editing);
-  $('#editBtn').textContent = editing ? 'Done' : 'Edit';
-  $('#editBtn').classList.toggle('primary', editing);
+  document.body.classList.toggle('unlocked', unlocked);
+  $('#lockBtn').textContent = unlocked ? '🔓' : '🔒';
+  $('#lockBtn').title = unlocked ? 'Unlocked — click to lock (moving/resizing off)' : 'Locked — click to unlock moving/resizing';
+  $('#lockBtn').classList.toggle('primary', unlocked);
 }
 
 function iconNode(t) {
@@ -491,7 +493,7 @@ function tileNode(cat, t) {
   const a = isCopy
     ? el('button', { type: 'button', className: 'tile' })
     : el('a', { className: 'tile', href: safeUrl(t.url) });
-  a.draggable = editing;
+  a.draggable = unlocked;
   if (!isCopy && cfg.newtab) { a.target = '_blank'; a.rel = 'noopener'; }
   a.dataset.id = t.id;
   a.append(iconNode(t), el('div', { className: 'name', textContent: t.name }));
@@ -501,13 +503,13 @@ function tileNode(cat, t) {
   del.onclick = e => { e.preventDefault(); e.stopPropagation(); deleteTile(cat, t); };
   a.append(clone, del);
   a.addEventListener('click', e => {
-    if (editing) { e.preventDefault(); openTile(cat, t); return; }
+    if (unlocked) { e.preventDefault(); openTile(cat, t); return; }
     if (isCopy) { e.preventDefault(); copyText(t.text || ''); }
   });
   a.addEventListener('contextmenu', e => openTileMenu(e, cat, t));
   a.addEventListener('dragstart', e => { dragged = { catId: cat.id, id: t.id }; a.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
   a.addEventListener('dragend', () => a.classList.remove('drag'));
-  a.addEventListener('dragover', e => { if (editing && dragged) e.preventDefault(); });
+  a.addEventListener('dragover', e => { if (unlocked && dragged) e.preventDefault(); });
   a.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); dropOn(cat.id, t.id); });
   return a;
 }
@@ -551,7 +553,7 @@ function openTileMenu(e, cat, t) {
     mk('Copy link', () => copyText(t.url, 'Link copied')),
     mk('Duplicate', () => cloneTileInPlace(cat, t)),
   ];
-  if (editing) items.push(mk('Edit', () => openTile(cat, t)), mk('Delete', () => deleteTile(cat, t), true));
+  items.push(mk('Edit', () => openTile(cat, t)), mk('Delete', () => deleteTile(cat, t), true));
   const menu = el('div', { className: 'ctxmenu' }, ...items);
   menu.style.visibility = 'hidden';
   document.body.append(menu);
@@ -607,7 +609,7 @@ function focusLooseTile(id) {
   if (match) match.focus();
 }
 document.addEventListener('keydown', e => {
-  if (!editing || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  if (!unlocked || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
   const el = document.activeElement;
   if (!el || !el.classList.contains('loose')) return;
   const t = activeTab().tiles.find(x => x.id === el.dataset.id);
@@ -622,7 +624,7 @@ document.addEventListener('keydown', e => {
   save(true); render();
   focusLooseTile(t.id);
 });
-$('#main').addEventListener('dragover', e => { if (editing && dragged) e.preventDefault(); });
+$('#main').addEventListener('dragover', e => { if (unlocked && dragged) e.preventDefault(); });
 $('#main').addEventListener('drop', e => { e.preventDefault(); dropOnCanvas(e); });
 
 /* ---------- movable groups ---------- */
@@ -641,7 +643,7 @@ function fitCanvas() {
 }
 let mv = null, zTop = 10;
 document.addEventListener('pointerdown', e => {
-  if (!editing || e.button !== 0) return;
+  if (!unlocked || e.button !== 0) return;
   const h = e.target.closest && e.target.closest('h2');
   if (!h || e.target.closest('.tools')) return;
   const sec = h.closest('.cat');
@@ -691,7 +693,7 @@ const ro = new ResizeObserver(entries => {
   fitCanvas();
   for (const en of entries) {
     const t = en.target, now = [t.offsetWidth, t.offsetHeight], prev = lastSize.get(t);
-    if (editing && btnDown && prev && (Math.abs(now[0] - prev[0]) > 1 || Math.abs(now[1] - prev[1]) > 1)) pending.add(t);
+    if (unlocked && btnDown && prev && (Math.abs(now[0] - prev[0]) > 1 || Math.abs(now[1] - prev[1]) > 1)) pending.add(t);
     if (!prev || !prev[0] || !prev[1] || pending.has(t)) lastSize.set(t, now);
   }
   if (!pending.size) return;
@@ -721,11 +723,11 @@ function render() {
   tab.categories.forEach((cat, i) => {
     const h = el('h2', {}, cat.name);
     const tools = el('span', { className: 'tools' });
-    const mk = (label, title, fn) => { const b = el('button', { textContent: label, title }); b.onclick = fn; return b; };
+    const mk = (label, title, fn, struct) => { const b = el('button', { textContent: label, title, className: struct ? 'struct' : '' }); b.onclick = fn; return b; };
     tools.append(
-      mk('↑', 'Move up', () => moveCat(i, -1)),
-      mk('↓', 'Move down', () => moveCat(i, 1)),
-      mk('Auto size', 'Reset to automatic size', () => { delete cat.w; delete cat.h; save(true); render(); }),
+      mk('↑', 'Move up', () => moveCat(i, -1), true),
+      mk('↓', 'Move down', () => moveCat(i, 1), true),
+      mk('Auto size', 'Reset to automatic size', () => { delete cat.w; delete cat.h; save(true); render(); }, true),
       mk('Rename', 'Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
       mk('Clone', 'Clone this group', () => cloneCategory(tab, cat, i)),
       mk('Export', 'Export this group as JSON', () => doExportCategory(cat)),
@@ -733,7 +735,7 @@ function render() {
     );
     h.append(tools);
     const grid = el('div', { className: 'grid' });
-    grid.addEventListener('dragover', e => { if (editing && dragged) e.preventDefault(); });
+    grid.addEventListener('dragover', e => { if (unlocked && dragged) e.preventDefault(); });
     grid.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); dropOn(cat.id, null); });
     cat.tiles.forEach(t => grid.append(tileNode(cat, t)));
     const add = el('button', { className: 'add', textContent: '+ Add tile' });
@@ -845,11 +847,11 @@ function renderTabs() {
   const bar = $('#tabbar');
   bar.replaceChildren();
   cfg.tabs.forEach((tab, i) => {
-    const btn = el('div', { className: 'tabbtn' + (tab.id === cfg.activeTab ? ' active' : ''), title: tab.name, draggable: editing });
+    const btn = el('div', { className: 'tabbtn' + (tab.id === cfg.activeTab ? ' active' : ''), title: tab.name, draggable: unlocked });
     btn.onclick = e => { if (e.target.closest('button')) return; cfg.activeTab = tab.id; save(true); render(); };
     btn.addEventListener('dragstart', e => { tabDragged = i; btn.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
     btn.addEventListener('dragend', () => btn.classList.remove('drag'));
-    btn.addEventListener('dragover', e => { if (editing && tabDragged !== null) e.preventDefault(); });
+    btn.addEventListener('dragover', e => { if (unlocked && tabDragged !== null) e.preventDefault(); });
     btn.addEventListener('drop', e => {
       e.preventDefault(); e.stopPropagation();
       if (tabDragged === null || tabDragged === i) return;
@@ -1019,7 +1021,7 @@ function openTile(cat, t) {
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close('cancel'));
 
 /* ---------- settings + JSON ---------- */
-$('#editBtn').onclick = () => { editing = !editing; render(); };
+$('#lockBtn').onclick = () => { unlocked = !unlocked; render(); };
 $('#addLinkBtn').onclick = () => openTile(activeTab(), null);
 $('#addcat').onclick = () => {
   const n = prompt('Category name');

@@ -1,3 +1,10 @@
+## 1.2.0 (2026-12-25)
+
+- Replace the "Edit"/"Done" text button with a lock icon (🔒/🔓) next to Settings, and split what it gates: **locked** (default) now leaves every content action available — add/edit/delete/clone a tile, rename/clone/export/delete a group, rename/clone/export/delete a tab, and the right-click menu's Edit/Delete items (previously edit-mode-only). **Unlocked** is reserved for structural changes only: dragging tiles/groups to move them, resizing a group, dragging tiles between groups, tab drag-reorder, standalone-tile arrow-key nudging, and Auto size / Reset layout
+- Group and tab tool buttons (Rename, Clone, Export, Delete, etc.) are no longer shown only in edit mode — they're revealed by hovering (or keyboard-focusing) a group's heading or a tab button, locked or not
+- "+ Add tile" (per group), "+ Add category" and "+ Add standalone tile" are now always visible, matching "+ Add link"'s existing always-on behavior from v0.6.0
+- Clicking a tile is unchanged: it still opens the edit dialog while unlocked, and still navigates while locked — closes #27
+
 ## 1.1.4 (2026-12-25)
 
 - Security: add a Content-Security-Policy meta tag hardening against unexpected code execution (`script-src`/`object-src`/`base-uri`/`form-action`/`frame-src`/`worker-src`/`manifest-src` locked down, no `'unsafe-eval'`) while explicitly keeping `img-src` open to `http:`/`https:`/`data:` so the favicon fallback chain, image-URL icons and Known-app vendor icons keep working. `script-src`/`style-src` still need `'unsafe-inline'` since the whole app is one inline file with no build step — see issue #36 for the reasoning

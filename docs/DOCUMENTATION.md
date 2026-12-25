@@ -6,11 +6,12 @@ A local startup page: one `haven.html` that shows your bookmarks as tiles inside
 
 ## Feature Guide
 
-- **Tiles:** click Edit, then "+ Add tile" in a group. Icon can be an emoji, an image URL, or blank to fall back to the first letter — or, with automatic favicon lookup turned on, the site's own favicon (see Privacy below).
-- **Groups:** in Edit mode use the heading buttons to rename, delete, or reset a group's size ("Auto size"). "+ Add category" adds a new group.
-- **Move groups:** in Edit mode drag a group by its heading. Positions snap to a 10px grid. "Reset layout" returns to the automatic wrapping layout and keeps sizes.
-- **Resize groups:** in Edit mode drag the corner handle at the bottom-right of a group. Narrow a group to get columns of tiles (for example 2 across by 3 down).
-- **Reorder tiles:** drag tiles within a group or onto another group in Edit mode.
+- **Lock icon (next to Settings):** locked (default) is normal use. Content actions — add, edit, delete, clone, rename, export — work either way. Unlocking is only needed for moving, resizing or reordering things.
+- **Tiles:** "+ Add tile" in a group (or the header's "+ Add link") works locked or unlocked. Icon can be an emoji, an image URL, or blank to fall back to the first letter — or, with automatic favicon lookup turned on, the site's own favicon (see Privacy below). Right-click a tile for Edit/Delete (plus Open in new tab, Copy link, Duplicate) regardless of lock state; hovering a tile also reveals inline Delete/Clone while unlocked.
+- **Groups:** hover a group's heading to reveal its tools. Rename, Clone, Export and Delete work locked or unlocked; Move up/down and "Auto size" need unlocking. "+ Add category" adds a new group either way.
+- **Move groups:** unlock, then drag a group by its heading. Positions snap to a 10px grid. "Reset layout" (unlock-only) returns to the automatic wrapping layout and keeps sizes.
+- **Resize groups:** unlock, then drag the corner handle at the bottom-right of a group. Narrow a group to get columns of tiles (for example 2 across by 3 down).
+- **Reorder tiles:** unlock, then drag tiles within a group or onto another group.
 - **Settings:** search engine, theme (Dark, Light, Catppuccin Mocha), 12 or 24 hour clock, icon size, backup reminder interval, open links in a new tab, automatic favicon lookup for tiles without an icon (off by default — see Privacy below).
 - **Saving:** everything is saved in the browser (localStorage) after each change.
 - **Export / Import JSON:** Settings > Export JSON writes `startpage-config-YYYY-MM-DD.json`; Import JSON loads one (also accepts a single exported tab or group). Use this to move your setup between machines. In Firefox the file goes to the browser's download folder (set it in Firefox Settings > General > Downloads). A file over 5 MB is rejected; an import with externally-hosted icons asks for confirmation first (see Privacy below).
