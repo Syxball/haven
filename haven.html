@@ -49,7 +49,6 @@ body.unlocked .cat h2{cursor:move;user-select:none;-webkit-user-select:none;touc
 .tile .name{font-size:.9rem;font-weight:500;word-break:break-word}
 body.unlocked .tile{cursor:grab;outline:1px dashed var(--muted)}
 .tile.drag{opacity:.4}
-#addcat,#addTile{display:inline-block;margin-top:24px}
 #autoLayout{display:none;margin-top:24px}
 body.unlocked #autoLayout{display:inline-block}
 .ctxmenu{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:2px;min-width:160px;padding:5px;background:var(--panel);border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -113,7 +112,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   </div>
 </header>
 <main id="main"></main>
-<main><button id="addcat">+ Add category</button> <button id="addTile">+ Add standalone tile</button> <button id="addTodo">+ Add to-do card</button> <button id="autoLayout">Reset layout</button></main>
+<main><button id="autoLayout">Reset layout</button></main>
 
 <dialog id="tileDlg"><form method="dialog" id="tileForm">
   <h3 id="tileTitle">Tile</h3>
@@ -1272,9 +1271,6 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 
 /* ---------- settings + JSON ---------- */
 $('#lockBtn').onclick = () => { unlocked = !unlocked; render(); };
-$('#addcat').onclick = addCategory;
-$('#addTile').onclick = () => openTile(activeTab(), null);
-$('#addTodo').onclick = addTodoCard;
 $('#snippetBtn').onclick = () => { renderSnippets(); $('#snippetDlg').showModal(); };
 $('#snippetAddForm').addEventListener('submit', e => {
   e.preventDefault();

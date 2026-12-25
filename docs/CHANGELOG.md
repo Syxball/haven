@@ -1,3 +1,7 @@
+## 1.3.2 (2026-12-25)
+
+- Remove the bottom-of-board "+ Add category", "+ Add standalone tile" and "+ Add to-do card" buttons — all three are now redundant with the canvas right-click menu's Add group / Add tile / Add to-do card items. "Reset layout" is the only button left in that bottom bar
+
 ## 1.3.1 (2026-12-25)
 
 - Remove the header's "+ Add link" button (issue #39) — deprecated now that right-clicking the empty board or a group's inside for "Add tile" does the same thing, matching the pattern the other add actions (Add group, Add to-do card, Add snippet) already follow
