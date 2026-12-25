@@ -1,3 +1,7 @@
+## 1.3.1 (2026-12-25)
+
+- Remove the header's "+ Add link" button (issue #39) — deprecated now that right-clicking the empty board or a group's inside for "Add tile" does the same thing, matching the pattern the other add actions (Add group, Add to-do card, Add snippet) already follow
+
 ## 1.3.0 (2026-12-25)
 
 - New board item: to-do cards (issue #29). A resizable/draggable card (like a group) holding a checklist. Right-click it for Add item, Clear done, Rename, Clone, Export, Delete, plus Move up/down and Auto size while unlocked; right-click an item for Edit/Delete. Add one via "+ Add to-do card" or right-clicking the empty board. Done items hide after a configurable number of minutes and are deleted for good after a configurable number of days (both in Settings, default 10 min / 30 days, 0 = never)

@@ -108,7 +108,6 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
     <button id="resumeBtn" class="primary" hidden>Resume autosave</button>
     <button id="scratchBtn">Scratchpad<span id="scratchCount" class="badge"></span></button>
     <button id="snippetBtn">Snippets</button>
-    <button id="addLinkBtn">+ Add link</button>
     <button id="setBtn">Settings</button>
     <button id="lockBtn">🔒</button>
   </div>
@@ -1273,7 +1272,6 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 
 /* ---------- settings + JSON ---------- */
 $('#lockBtn').onclick = () => { unlocked = !unlocked; render(); };
-$('#addLinkBtn').onclick = () => openTile(activeTab(), null);
 $('#addcat').onclick = addCategory;
 $('#addTile').onclick = () => openTile(activeTab(), null);
 $('#addTodo').onclick = addTodoCard;
