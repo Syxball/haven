@@ -11,10 +11,12 @@ A local startup page: one `haven.html` that shows your bookmarks as tiles inside
 - **Groups:** right-click anywhere in a group (its heading or its empty space) for its menu: Add tile, Rename, Clone, Export, Delete work locked or unlocked; Move up/down and "Auto size" only appear while unlocked. "+ Add category" (at the bottom of the board) adds a new group either way.
 - **Empty board space:** right-click anywhere outside a group (the open canvas) for Add tile (standalone) / Add group — the same as the "+ Add category" / "+ Add standalone tile" buttons at the bottom of the board.
 - **Tabs:** right-click a tab for Rename, Clone tab, Export tab as JSON, Delete tab — works locked or unlocked. Left-click still switches to that tab; drag to reorder while unlocked.
+- **To-do cards:** a board item like a group — right-click the empty canvas (or "+ Add to-do card" at the bottom) to add one. It resizes/drags like a group while unlocked. Right-click the card for Add item, Clear done, Rename, Clone, Export, Delete (plus Move up/down and Auto size while unlocked). Click an item's checkbox to tick it off; right-click an item for Edit/Delete. Done items hide after Settings' "hide done items" timer and are deleted for good after the "delete done items" timer (both configurable, 0 = never).
+- **Snippets:** a global shelf (header button) of saved copy-text snippets, independent of any tab. Click an entry to copy it. "Pin to board" drops a one-click copy tile for it onto the current board; editing the text from either the tile's Edit dialog or the shelf updates both, since they're the same underlying entry. Right-click the empty canvas or inside a group for "Add snippet" to create one and pin it in that spot in one step. Deleting a shelf entry that's pinned somewhere turns those tiles into independent (no-longer-synced) copy tiles instead of breaking them.
 - **Move groups:** unlock, then drag a group by its heading. Positions snap to a 10px grid. "Reset layout" (unlock-only) returns to the automatic wrapping layout and keeps sizes.
 - **Resize groups:** unlock, then drag the corner handle at the bottom-right of a group. Narrow a group to get columns of tiles (for example 2 across by 3 down).
 - **Reorder tiles:** unlock, then drag tiles within a group or onto another group.
-- **Settings:** search engine, theme (Dark, Light, Catppuccin Mocha), 12 or 24 hour clock, icon size, backup reminder interval, open links in a new tab, automatic favicon lookup for tiles without an icon (off by default — see Privacy below).
+- **Settings:** search engine, theme (Dark, Light, Catppuccin Mocha), 12 or 24 hour clock, icon size, backup reminder interval, open links in a new tab, automatic favicon lookup for tiles without an icon (off by default — see Privacy below), to-do cards' hide-done-after-N-minutes and delete-done-after-N-days timers.
 - **Saving:** everything is saved in the browser (localStorage) after each change.
 - **Export / Import JSON:** Settings > Export JSON writes `startpage-config-YYYY-MM-DD.json`; Import JSON loads one (also accepts a single exported tab or group). Use this to move your setup between machines. In Firefox the file goes to the browser's download folder (set it in Firefox Settings > General > Downloads). A file over 5 MB is rejected; an import with externally-hosted icons asks for confirmation first (see Privacy below).
 - **Automatic backups:** the last 30 changes are kept; restore one from Settings. Moves and resizes are saved but not added to this list.
@@ -39,7 +41,7 @@ The same trade-off applies to icons that come from an import: if an imported con
 
 ## Config format
 
-Exported JSON contains: `version`, `engine`, `theme`, `clock`, `newtab`, `backupDays`, `iconSize`, `freeLayout`, and `categories[]` (each with `id`, `name`, `tiles[]`, optional `w`, `h`, `x`, `y`). Each tile has `id`, `name`, `url`, `icon`.
+Exported JSON contains: `version`, `engine`, `theme`, `clock`, `newtab`, `backupDays`, `iconSize`, `todoHideMin`, `todoDeleteDays`, `snippets[]` (`id`, `title`, `text`), and `tabs[]` (each with `id`, `name`, `freeLayout`, `tiles[]`, `todos[]`, `categories[]`). A category has `id`, `name`, `tiles[]`, optional `w`, `h`, `x`, `y`. A tile has `id`, `name`, `url`, `icon`, or for a copy-text tile `type: 'copy'` and `text` (or `snippetId` if pinned from the Snippets shelf). A to-do card has `id`, `name`, `items[]` (each with `id`, `text`, `checked`, `doneAt`), optional `w`, `h`, `x`, `y`.
 
 ## Running
 

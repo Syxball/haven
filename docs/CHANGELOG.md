@@ -1,3 +1,10 @@
+## 1.3.0 (2026-12-25)
+
+- New board item: to-do cards (issue #29). A resizable/draggable card (like a group) holding a checklist. Right-click it for Add item, Clear done, Rename, Clone, Export, Delete, plus Move up/down and Auto size while unlocked; right-click an item for Edit/Delete. Add one via "+ Add to-do card" or right-clicking the empty board. Done items hide after a configurable number of minutes and are deleted for good after a configurable number of days (both in Settings, default 10 min / 30 days, 0 = never)
+- New global feature: Snippets shelf (issue #30), opened from a header button. A list of saved copy-text snippets, independent of any tab, with click-to-copy and "Pin to board" to drop a one-click copy tile for one onto the current board. A pinned tile stays linked to its shelf entry — editing the text from either place updates both. Right-click the empty canvas or inside a group for "Add snippet" to create one and pin it in one step. Deleting a shelf entry that's pinned somewhere converts those tiles into independent, no-longer-synced copy tiles rather than breaking them
+- A single tab/group export no longer travels with a dangling snippet link — a linked tile is turned into an independent snapshot of its current text first, since the Snippets shelf isn't included in that export
+- Refactored the five right-click menus (tile, group, tab, canvas, and now to-do card/item) onto two small shared helpers instead of near-duplicated positioning/dismissal code in each
+
 ## 1.2.4 (2026-12-25)
 
 - Tabs: replace the hover-revealed tool row (Rename ✎, Clone tab ⧉, Export ⬇, Delete ×) with a right-click menu, matching tiles/groups/canvas — left-click still just switches tabs

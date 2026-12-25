@@ -57,6 +57,19 @@ body.unlocked #autoLayout{display:inline-block}
 .ctxmenu button:hover{background:var(--panel2);filter:none}
 .ctxmenu button.danger{color:var(--bad);background:none}
 .ctxmenu button.danger:hover{background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.todo-items{display:flex;flex-direction:column;gap:4px;min-height:20px}
+.todo-item{display:flex;align-items:center;gap:8px;padding:4px 2px;border-radius:8px}
+.todo-item:hover{background:var(--panel2)}
+.todo-item input[type=checkbox]{width:auto;flex:0 0 auto}
+.todo-item .txt{flex:1;min-width:0;word-break:break-word;font-size:.92rem}
+.todo-item.done .txt{text-decoration:line-through;color:var(--muted)}
+.todo-empty{color:var(--muted);font-size:.85rem;padding:4px 2px}
+.snip-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);margin-bottom:6px;cursor:pointer}
+.snip-row:hover{background:var(--panel2)}
+.snip-row .info{flex:1;min-width:0}
+.snip-row .ti{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snip-row .tx{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snip-row button{padding:3px 8px;font-size:.75rem;flex:0 0 auto}
 dialog{border:0;border-radius:var(--r);background:var(--panel);color:var(--text);padding:22px;width:min(420px,92vw)}
 dialog::backdrop{background:#0008}
 dialog label{display:block;margin:10px 0 4px;color:var(--muted);font-size:.85rem}
@@ -94,13 +107,14 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
     <button id="backupBtn" class="primary" hidden>Backup due</button>
     <button id="resumeBtn" class="primary" hidden>Resume autosave</button>
     <button id="scratchBtn">Scratchpad<span id="scratchCount" class="badge"></span></button>
+    <button id="snippetBtn">Snippets</button>
     <button id="addLinkBtn">+ Add link</button>
     <button id="setBtn">Settings</button>
     <button id="lockBtn">🔒</button>
   </div>
 </header>
 <main id="main"></main>
-<main><button id="addcat">+ Add category</button> <button id="addTile">+ Add standalone tile</button> <button id="autoLayout">Reset layout</button></main>
+<main><button id="addcat">+ Add category</button> <button id="addTile">+ Add standalone tile</button> <button id="addTodo">+ Add to-do card</button> <button id="autoLayout">Reset layout</button></main>
 
 <dialog id="tileDlg"><form method="dialog" id="tileForm">
   <h3 id="tileTitle">Tile</h3>
@@ -140,6 +154,10 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   <label>Backup reminder every N days (0 = off)</label>
   <input type="number" name="backupDays" min="0" max="365">
   <div id="lastExp" style="color:var(--muted);font-size:.85rem;margin-top:6px"></div>
+  <label>To-do cards: hide done items after N minutes (0 = never)</label>
+  <input type="number" name="todoHideMin" min="0" max="10080">
+  <label>To-do cards: delete done items after N days (0 = never)</label>
+  <input type="number" name="todoDeleteDays" min="0" max="3650">
   <label class="chk"><input type="checkbox" name="newtab"> Open links in new tab</label>
   <label class="chk"><input type="checkbox" name="searchNewtab"> Open search bar results in new tab</label>
   <label class="chk"><input type="checkbox" name="scratchKeep"> Keep links in scratchpad after adding to board</label>
@@ -170,6 +188,17 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   </form>
   <div class="row"><button type="button" data-close>Done</button></div>
 </dialog>
+<dialog id="snippetDlg">
+  <h3>Snippets</h3>
+  <p style="color:var(--muted);font-size:.85rem;margin:0 0 10px">Click a snippet to copy it. Pin one to put a one-click copy tile on the current board — it stays linked, so editing either updates both.</p>
+  <div id="snippetList"></div>
+  <form id="snippetAddForm" class="row" style="margin-top:12px;gap:8px;justify-content:flex-start;flex-wrap:wrap">
+    <input name="title" placeholder="Title" style="flex:1;min-width:120px">
+    <input name="text" placeholder="Text to copy" style="flex:2;min-width:160px">
+    <button type="submit" class="primary">Add</button>
+  </form>
+  <div class="row"><button type="button" data-close>Done</button></div>
+</dialog>
 <div id="toast"></div>
 
 <script>
@@ -179,6 +208,7 @@ const DEFAULT = () => {
   const home = {
     id: uid(), name: 'Home', freeLayout: false,
     tiles: [],
+    todos: [],
     categories: [
       { id: uid(), name: 'Home', tiles: [
         { id: uid(), name: 'UniFi', url: 'https://unifi.ui.com', icon: '📡' },
@@ -194,7 +224,9 @@ const DEFAULT = () => {
     version: 2,
     engine: 'https://www.google.com/search?q=',
     theme: 'dark', newtab: false, searchNewtab: false, scratchKeep: false, autoFavicon: false, backupDays: 7, iconSize: 20,
+    todoHideMin: 10, todoDeleteDays: 30,
     scratchpad: [],
+    snippets: [],
     activeTab: home.id,
     tabs: [home]
   };
@@ -208,7 +240,8 @@ function migrateConfig(data) {
     delete data.categories;
     delete data.freeLayout;
   }
-  data.tabs.forEach(t => { if (!Array.isArray(t.tiles)) t.tiles = []; });
+  data.tabs.forEach(t => { if (!Array.isArray(t.tiles)) t.tiles = []; if (!Array.isArray(t.todos)) t.todos = []; });
+  if (!Array.isArray(data.snippets)) data.snippets = [];
   return data;
 }
 
@@ -240,6 +273,15 @@ function safeUrl(u) {
    (import, or localStorage/backups if tampered with) can't pollute the merged config's prototype. */
 function safeJSONParse(text) {
   return JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+}
+/* A copy-tile's text is either its own (t.text), or looked up live from a linked
+   snippet (t.snippetId) — keeps the tile and the Snippets shelf entry in sync. */
+function resolveCopyText(t) {
+  if (t.snippetId) {
+    const s = cfg.snippets.find(x => x.id === t.snippetId);
+    if (s) return s.text;
+  }
+  return t.text || '';
 }
 /* Counts icon fields that are remote image URLs (http/https), as opposed to emoji, a data URI,
    or blank — used to warn before an import silently starts loading images from other sites. */
@@ -484,7 +526,7 @@ function tileNode(cat, t) {
   a.append(iconNode(t), el('div', { className: 'name', textContent: t.name }));
   a.addEventListener('click', e => {
     if (unlocked) { e.preventDefault(); openTile(cat, t); return; }
-    if (isCopy) { e.preventDefault(); copyText(t.text || ''); }
+    if (isCopy) { e.preventDefault(); copyText(resolveCopyText(t)); }
   });
   a.addEventListener('contextmenu', e => openTileMenu(e, cat, t));
   a.addEventListener('dragstart', e => { dragged = { catId: cat.id, id: t.id }; a.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
@@ -505,6 +547,29 @@ function closeCtxMenu() {
   document.removeEventListener('keydown', ctxMenuEsc, true);
 }
 function ctxMenuEsc(e) { if (e.key === 'Escape') closeCtxMenu(); }
+function mkMenuItem(label, fn, danger) {
+  const b = el('button', { textContent: label, className: danger ? 'danger' : '' });
+  b.onclick = () => { closeCtxMenu(); fn(); };
+  return b;
+}
+function showCtxMenu(e, items) {
+  e.preventDefault();
+  e.stopPropagation();
+  closeCtxMenu();
+  const menu = el('div', { className: 'ctxmenu' }, ...items);
+  menu.style.visibility = 'hidden';
+  document.body.append(menu);
+  ctxMenuEl = menu;
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - mw - 4)) + 'px';
+  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - mh - 4)) + 'px';
+  menu.style.visibility = 'visible';
+  setTimeout(() => {
+    document.addEventListener('click', closeCtxMenu, true);
+    document.addEventListener('contextmenu', closeCtxMenu, true);
+    document.addEventListener('keydown', ctxMenuEsc, true);
+  }, 0);
+}
 function copyText(text, msg) {
   const done = () => toast(msg || 'Copied');
   const fallback = () => {
@@ -518,91 +583,43 @@ function copyText(text, msg) {
   else fallback();
 }
 function openTileMenu(e, cat, t) {
-  e.preventDefault();
-  e.stopPropagation();
-  closeCtxMenu();
-  const mk = (label, fn, danger) => {
-    const b = el('button', { textContent: label, className: danger ? 'danger' : '' });
-    b.onclick = () => { closeCtxMenu(); fn(); };
-    return b;
-  };
   const items = t.type === 'copy' ? [
-    mk('Copy', () => copyText(t.text || '', 'Copied')),
-    mk('Duplicate', () => cloneTileInPlace(cat, t)),
+    mkMenuItem('Copy', () => copyText(resolveCopyText(t), 'Copied')),
+    mkMenuItem('Duplicate', () => cloneTileInPlace(cat, t)),
   ] : [
-    mk('Open in new tab', () => window.open(safeUrl(t.url), '_blank', 'noopener')),
-    mk('Copy link', () => copyText(t.url, 'Link copied')),
-    mk('Duplicate', () => cloneTileInPlace(cat, t)),
+    mkMenuItem('Open in new tab', () => window.open(safeUrl(t.url), '_blank', 'noopener')),
+    mkMenuItem('Copy link', () => copyText(t.url, 'Link copied')),
+    mkMenuItem('Duplicate', () => cloneTileInPlace(cat, t)),
   ];
-  items.push(mk('Edit', () => openTile(cat, t)), mk('Delete', () => deleteTile(cat, t), true));
-  const menu = el('div', { className: 'ctxmenu' }, ...items);
-  menu.style.visibility = 'hidden';
-  document.body.append(menu);
-  ctxMenuEl = menu;
-  const mw = menu.offsetWidth, mh = menu.offsetHeight;
-  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - mw - 4)) + 'px';
-  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - mh - 4)) + 'px';
-  menu.style.visibility = 'visible';
-  setTimeout(() => {
-    document.addEventListener('click', closeCtxMenu, true);
-    document.addEventListener('contextmenu', closeCtxMenu, true);
-    document.addEventListener('keydown', ctxMenuEsc, true);
-  }, 0);
+  items.push(mkMenuItem('Edit', () => openTile(cat, t)), mkMenuItem('Delete', () => deleteTile(cat, t), true));
+  showCtxMenu(e, items);
 }
 function openGroupMenu(e, tab, cat, i) {
-  e.preventDefault();
-  e.stopPropagation();
-  closeCtxMenu();
-  const mk = (label, fn, danger) => {
-    const b = el('button', { textContent: label, className: danger ? 'danger' : '' });
-    b.onclick = () => { closeCtxMenu(); fn(); };
-    return b;
-  };
-  const items = [mk('Add tile', () => openTile(cat, null))];
+  const items = [mkMenuItem('Add tile', () => openTile(cat, null)), mkMenuItem('Add snippet', () => quickAddSnippet(cat))];
   if (unlocked) {
-    if (!tab.freeLayout) items.push(mk('Move up', () => moveCat(i, -1)), mk('Move down', () => moveCat(i, 1)));
-    items.push(mk('Auto size', () => { delete cat.w; delete cat.h; save(true); render(); }));
+    if (!tab.freeLayout) items.push(mkMenuItem('Move up', () => moveCat(i, -1)), mkMenuItem('Move down', () => moveCat(i, 1)));
+    items.push(mkMenuItem('Auto size', () => { delete cat.w; delete cat.h; save(true); render(); }));
   }
   items.push(
-    mk('Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
-    mk('Clone', () => cloneCategory(tab, cat, i)),
-    mk('Export', () => doExportCategory(cat)),
-    mk('Delete', () => deleteCategory(tab, cat, i), true)
+    mkMenuItem('Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
+    mkMenuItem('Clone', () => cloneCategory(tab, cat, i)),
+    mkMenuItem('Export', () => doExportCategory(cat)),
+    mkMenuItem('Delete', () => deleteCategory(tab, cat, i), true)
   );
-  const menu = el('div', { className: 'ctxmenu' }, ...items);
-  menu.style.visibility = 'hidden';
-  document.body.append(menu);
-  ctxMenuEl = menu;
-  const mw = menu.offsetWidth, mh = menu.offsetHeight;
-  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - mw - 4)) + 'px';
-  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - mh - 4)) + 'px';
-  menu.style.visibility = 'visible';
-  setTimeout(() => {
-    document.addEventListener('click', closeCtxMenu, true);
-    document.addEventListener('contextmenu', closeCtxMenu, true);
-    document.addEventListener('keydown', ctxMenuEsc, true);
-  }, 0);
+  showCtxMenu(e, items);
 }
 function openTabMenu(e, tab, i) {
-  e.preventDefault();
-  e.stopPropagation();
-  closeCtxMenu();
-  const mk = (label, fn, danger) => {
-    const b = el('button', { textContent: label, className: danger ? 'danger' : '' });
-    b.onclick = () => { closeCtxMenu(); fn(); };
-    return b;
-  };
   const items = [
-    mk('Rename', () => { const n = prompt('Tab name', tab.name); if (n) { tab.name = n; save(); render(); } }),
-    mk('Clone tab', () => {
+    mkMenuItem('Rename', () => { const n = prompt('Tab name', tab.name); if (n) { tab.name = n; save(); render(); } }),
+    mkMenuItem('Clone tab', () => {
       const idx = cfg.tabs.indexOf(tab);
       const clone = cloneTab(tab);
       cfg.tabs.splice(idx + 1, 0, clone);
       cfg.activeTab = clone.id;
       save(); render();
     }),
-    mk('Export tab as JSON', () => doExportTab(tab)),
-    mk('Delete tab', () => {
+    mkMenuItem('Export tab as JSON', () => doExportTab(tab)),
+    mkMenuItem('Delete tab', () => {
       if (cfg.tabs.length <= 1) { toast('Must have at least one tab'); return; }
       if (!confirm('Delete tab "' + tab.name + '" and everything in it?')) return;
       const idx = cfg.tabs.indexOf(tab);
@@ -611,19 +628,35 @@ function openTabMenu(e, tab, i) {
       save(); render();
     }, true),
   ];
-  const menu = el('div', { className: 'ctxmenu' }, ...items);
-  menu.style.visibility = 'hidden';
-  document.body.append(menu);
-  ctxMenuEl = menu;
-  const mw = menu.offsetWidth, mh = menu.offsetHeight;
-  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - mw - 4)) + 'px';
-  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - mh - 4)) + 'px';
-  menu.style.visibility = 'visible';
-  setTimeout(() => {
-    document.addEventListener('click', closeCtxMenu, true);
-    document.addEventListener('contextmenu', closeCtxMenu, true);
-    document.addEventListener('keydown', ctxMenuEsc, true);
-  }, 0);
+  showCtxMenu(e, items);
+}
+function openTodoMenu(e, tab, card, i) {
+  const items = [mkMenuItem('Add item', () => {
+    const t = prompt('Item text'); if (!t) return;
+    card.items.push({ id: uid(), text: t, checked: false, doneAt: null });
+    save(); render();
+  })];
+  if (card.items.some(it => it.checked)) {
+    items.push(mkMenuItem('Clear done', () => { card.items = card.items.filter(it => !it.checked); save(); render(); }));
+  }
+  if (unlocked) {
+    if (!tab.freeLayout) items.push(mkMenuItem('Move up', () => moveTodo(i, -1)), mkMenuItem('Move down', () => moveTodo(i, 1)));
+    items.push(mkMenuItem('Auto size', () => { delete card.w; delete card.h; save(true); render(); }));
+  }
+  items.push(
+    mkMenuItem('Rename', () => { const n = prompt('Card name', card.name); if (n) { card.name = n; save(); render(); } }),
+    mkMenuItem('Clone', () => cloneTodoCard(tab, card, i)),
+    mkMenuItem('Export', () => doExportTodo(card)),
+    mkMenuItem('Delete', () => deleteTodoCard(tab, card, i), true)
+  );
+  showCtxMenu(e, items);
+}
+function openTodoItemMenu(e, card, item) {
+  const items = [
+    mkMenuItem('Edit', () => { const t = prompt('Item text', item.text); if (t) { item.text = t; save(); render(); } }),
+    mkMenuItem('Delete', () => { card.items = card.items.filter(x => x.id !== item.id); save(); render(); }, true),
+  ];
+  showCtxMenu(e, items);
 }
 function addCategory() {
   const n = prompt('Category name');
@@ -637,23 +670,13 @@ function addCategory() {
   activeTab().categories.push(c); save(); render();
 }
 function openCanvasMenu(e) {
-  e.preventDefault();
-  closeCtxMenu();
-  const mk = (label, fn) => { const b = el('button', { textContent: label }); b.onclick = () => { closeCtxMenu(); fn(); }; return b; };
-  const items = [mk('Add tile', () => openTile(activeTab(), null)), mk('Add group', addCategory)];
-  const menu = el('div', { className: 'ctxmenu' }, ...items);
-  menu.style.visibility = 'hidden';
-  document.body.append(menu);
-  ctxMenuEl = menu;
-  const mw = menu.offsetWidth, mh = menu.offsetHeight;
-  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - mw - 4)) + 'px';
-  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - mh - 4)) + 'px';
-  menu.style.visibility = 'visible';
-  setTimeout(() => {
-    document.addEventListener('click', closeCtxMenu, true);
-    document.addEventListener('contextmenu', closeCtxMenu, true);
-    document.addEventListener('keydown', ctxMenuEsc, true);
-  }, 0);
+  const items = [
+    mkMenuItem('Add tile', () => openTile(activeTab(), null)),
+    mkMenuItem('Add group', addCategory),
+    mkMenuItem('Add to-do card', addTodoCard),
+    mkMenuItem('Add snippet', () => quickAddSnippet(null)),
+  ];
+  showCtxMenu(e, items);
 }
 
 let dragged = null;
@@ -800,6 +823,7 @@ const ro = new ResizeObserver(entries => {
 });
 
 function render() {
+  pruneAllTodos();
   applyMode();
   updateScratchBadge();
   renderTabs();
@@ -808,6 +832,7 @@ function render() {
   ro.disconnect();
   main.replaceChildren();
   if (!Array.isArray(tab.tiles)) tab.tiles = [];
+  if (!Array.isArray(tab.todos)) tab.todos = [];
   tab.categories.forEach((cat, i) => {
     const h = el('h2', {}, cat.name);
     const grid = el('div', { className: 'grid' });
@@ -824,6 +849,7 @@ function render() {
     ro.observe(sec);
     main.append(sec);
   });
+  tab.todos.forEach((card, i) => main.append(todoCardNode(tab, card, i)));
   tab.tiles.forEach(t => {
     const a = tileNode(tab, t);
     a.classList.add('loose');
@@ -907,6 +933,169 @@ function cloneCategory(tab, cat, i) {
   save(); render();
 }
 
+/* ---------- to-do cards ---------- */
+function addTodoCard() {
+  const n = prompt('To-do card name');
+  if (!n) return;
+  const card = { id: uid(), name: n, items: [] };
+  if (activeTab().freeLayout) {
+    let b = 0;
+    document.querySelectorAll('#main .cat').forEach(x => { b = Math.max(b, x.offsetTop + x.offsetHeight); });
+    card.x = 32; card.y = Math.ceil((b + 20) / 10) * 10;
+  }
+  activeTab().todos.push(card); save(); render();
+}
+function moveTodo(i, d) {
+  const cards = activeTab().todos;
+  const j = i + d;
+  if (j < 0 || j >= cards.length) return;
+  [cards[i], cards[j]] = [cards[j], cards[i]];
+  save(); render();
+}
+function cloneTodoCard(tab, card, i) {
+  const clone = JSON.parse(JSON.stringify(card));
+  clone.id = uid();
+  clone.name = card.name + ' (copy)';
+  clone.items.forEach(it => it.id = uid());
+  if (tab.freeLayout) { clone.x = (card.x || 0) + 24; clone.y = (card.y || 0) + 24; }
+  tab.todos.splice(i + 1, 0, clone);
+  save(); render();
+}
+function deleteTodoCard(tab, card, i) {
+  if (!confirm('Delete "' + card.name + '"?')) return;
+  tab.todos.splice(i, 1);
+  save(); render();
+}
+/* Hide done items from view after cfg.todoHideMin minutes (view only); actually
+   removing them from the data happens separately, after cfg.todoDeleteDays. */
+function todoItemNode(card, item) {
+  const row = el('div', { className: 'todo-item' + (item.checked ? ' done' : '') });
+  const chk = el('input', { type: 'checkbox' });
+  chk.checked = item.checked;
+  chk.onchange = () => { item.checked = chk.checked; item.doneAt = item.checked ? Date.now() : null; save(); render(); };
+  row.append(chk, el('span', { className: 'txt', textContent: item.text }));
+  row.addEventListener('contextmenu', e => openTodoItemMenu(e, card, item));
+  return row;
+}
+function todoCardNode(tab, card, i) {
+  const h = el('h2', {}, card.name);
+  const body = el('div', { className: 'todo-items' });
+  const visible = card.items.filter(it => !(it.checked && cfg.todoHideMin > 0 && it.doneAt && (Date.now() - it.doneAt > cfg.todoHideMin * 60000)));
+  if (!visible.length) body.append(el('div', { className: 'todo-empty', textContent: 'No items yet — right-click to add one.' }));
+  visible.forEach(it => body.append(todoItemNode(card, it)));
+  const sec = el('section', { className: 'cat todo' }, h, body);
+  sec._cat = card;
+  sec.addEventListener('contextmenu', e => openTodoMenu(e, tab, card, i));
+  if (card.w) sec.style.width = card.w + 'px';
+  if (card.h) sec.style.height = card.h + 'px';
+  if (tab.freeLayout) { sec.style.left = (card.x || 0) + 'px'; sec.style.top = (card.y || 0) + 'px'; }
+  lastSize.set(sec, [card.w || 0, card.h || 0]);
+  ro.observe(sec);
+  return sec;
+}
+/* Permanently removes done items older than cfg.todoDeleteDays, across every tab. */
+function pruneAllTodos() {
+  if (!cfg.todoDeleteDays) return;
+  const cutoff = Date.now() - cfg.todoDeleteDays * 86400000;
+  let changed = false;
+  cfg.tabs.forEach(tab => {
+    (tab.todos || []).forEach(card => {
+      const before = card.items.length;
+      card.items = card.items.filter(it => !(it.checked && it.doneAt && it.doneAt < cutoff));
+      if (card.items.length !== before) changed = true;
+    });
+  });
+  if (changed) save(true);
+}
+function doExportTodo(card) {
+  downloadJSON({ version: 1, exportType: 'todo', todo: JSON.parse(JSON.stringify(card)) }, 'startpage-todo-' + slugify(card.name) + '.json');
+}
+function importTodoCard(raw) {
+  const tab = activeTab();
+  const card = {
+    id: uid(), name: (raw.name || 'Card') + ' (imported)',
+    items: (raw.items || []).map(it => ({ id: uid(), text: String(it.text || ''), checked: !!it.checked, doneAt: it.checked ? (it.doneAt || Date.now()) : null })),
+  };
+  if (tab.freeLayout) {
+    const maxY = tab.todos.concat(tab.categories).reduce((m, c) => Math.max(m, (c.y || 0) + (c.h || 160)), 0);
+    card.x = 0; card.y = maxY + 20;
+  }
+  tab.todos.push(card);
+  save(); render();
+  toast('Imported to-do card "' + card.name + '"');
+}
+
+/* ---------- snippets (global shelf, pinnable to the board) ---------- */
+function quickAddSnippet(cat) {
+  const title = prompt('Snippet title');
+  if (!title) return;
+  const text = prompt('Text to copy');
+  if (!text) return;
+  const s = { id: uid(), title: title.trim() || 'Untitled', text: text.trim() };
+  cfg.snippets.push(s);
+  const tile = { id: uid(), name: s.title, type: 'copy', snippetId: s.id, text: s.text, icon: '📋' };
+  if (cat) {
+    cat.tiles.push(tile);
+  } else {
+    const spot = nextTileSpot();
+    tile.x = spot.x; tile.y = spot.y;
+    activeTab().tiles.push(tile);
+  }
+  save(); render();
+  toast('Snippet pinned');
+}
+function pinSnippetToBoard(s) {
+  const spot = nextTileSpot();
+  activeTab().tiles.push({ id: uid(), name: s.title, type: 'copy', snippetId: s.id, text: s.text, icon: '📋', x: spot.x, y: spot.y });
+  save(); render();
+  toast('Pinned to board');
+}
+/* Deleting a snippet converts any tiles pinned from it into independent copy
+   tiles (snapshotting their current text) rather than leaving a dangling link. */
+function deleteSnippet(id) {
+  const s = cfg.snippets.find(x => x.id === id);
+  if (!s) return;
+  const matches = [];
+  cfg.tabs.forEach(tab => {
+    [tab.tiles, ...tab.categories.map(c => c.tiles)].forEach(list => {
+      list.forEach(t => { if (t.snippetId === id) matches.push(t); });
+    });
+  });
+  const msg = matches.length
+    ? `Delete "${s.title}"? It's pinned on the board ${matches.length} time${matches.length === 1 ? '' : 's'} — those tiles will keep their current text but stop staying in sync.`
+    : `Delete "${s.title}"?`;
+  if (!confirm(msg)) return;
+  matches.forEach(t => { t.text = resolveCopyText(t); delete t.snippetId; });
+  cfg.snippets = cfg.snippets.filter(x => x.id !== id);
+  save(); render(); renderSnippets();
+}
+function renderSnippets() {
+  const list = $('#snippetList');
+  list.replaceChildren();
+  if (!cfg.snippets.length) { list.append(el('div', { id: 'scratchEmpty', textContent: 'No snippets saved yet.' })); return; }
+  cfg.snippets.forEach(s => {
+    const row = el('div', { className: 'snip-row' });
+    row.append(el('div', { className: 'info' },
+      el('div', { className: 'ti', textContent: s.title }),
+      el('div', { className: 'tx', textContent: s.text })
+    ));
+    const pin = el('button', { textContent: 'Pin to board', title: 'Pin to current board' });
+    pin.onclick = e => { e.stopPropagation(); pinSnippetToBoard(s); };
+    const edit = el('button', { textContent: 'Edit' });
+    edit.onclick = e => {
+      e.stopPropagation();
+      const nt = prompt('Title', s.title); if (nt === null) return; if (nt.trim()) s.title = nt.trim();
+      const ntx = prompt('Text to copy', s.text); if (ntx === null) return; s.text = ntx;
+      save(); render(); renderSnippets();
+    };
+    const del = el('button', { textContent: '×', title: 'Delete' });
+    del.onclick = e => { e.stopPropagation(); deleteSnippet(s.id); };
+    row.append(pin, edit, del);
+    row.addEventListener('click', e => { if (e.target.closest('button')) return; copyText(s.text, 'Copied'); });
+    list.append(row);
+  });
+}
+
 /* ---------- tabs ---------- */
 let tabDragged = null;
 function cloneTab(tab) {
@@ -915,6 +1104,7 @@ function cloneTab(tab) {
   clone.name = tab.name + ' (copy)';
   clone.categories.forEach(c => { c.id = uid(); c.tiles.forEach(t => t.id = uid()); });
   clone.tiles.forEach(t => t.id = uid());
+  (clone.todos || []).forEach(c => { c.id = uid(); c.items.forEach(it => it.id = uid()); });
   return clone;
 }
 function renderTabs() {
@@ -942,7 +1132,7 @@ function renderTabs() {
   add.onclick = () => {
     const n = prompt('Tab name');
     if (!n) return;
-    const t = { id: uid(), name: n, freeLayout: false, categories: [] };
+    const t = { id: uid(), name: n, freeLayout: false, categories: [], tiles: [], todos: [] };
     cfg.tabs.push(t); cfg.activeTab = t.id; save(); render();
   };
   bar.append(add);
@@ -1026,7 +1216,8 @@ function openTile(cat, t) {
   f.type.value = (t && t.type === 'copy') ? 'copy' : 'link';
   applyTileType(f.type.value);
   f.url.value = t ? t.url || '' : '';
-  f.text.value = t ? t.text || '' : '';
+  f.text.value = t ? resolveCopyText(t) : '';
+  $('#textLabel').textContent = (t && t.snippetId) ? 'Text to copy (linked snippet — editing updates it everywhere it’s pinned)' : 'Text to copy';
   f.icon.value = t ? t.icon : '';
   f.knownIcon.value = '';
   const tab = activeTab();
@@ -1045,7 +1236,13 @@ function openTile(cat, t) {
     if (type === 'copy') {
       const text = f.text.value.trim();
       if (!text) { toast('Enter the text to copy'); return; }
-      data = { name: f.name.value.trim(), type: 'copy', text, icon: f.icon.value.trim() || '📋' };
+      data = { name: f.name.value.trim(), type: 'copy', icon: f.icon.value.trim() || '📋' };
+      if (t && t.snippetId) {
+        const s = cfg.snippets.find(x => x.id === t.snippetId);
+        if (s) s.text = text; else data.text = text; // linked snippet is gone: fall back to an independent tile
+      } else {
+        data.text = text;
+      }
     } else {
       let url = f.url.value.trim();
       if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
@@ -1055,6 +1252,7 @@ function openTile(cat, t) {
     const dest = containerFor(f.group.value) || tab;
     if (t) {
       delete t.url; delete t.text;
+      if (type === 'link') delete t.snippetId;
       Object.assign(t, data);
       const from = findTileContainer(t.id);
       if (from !== dest) {
@@ -1078,6 +1276,17 @@ $('#lockBtn').onclick = () => { unlocked = !unlocked; render(); };
 $('#addLinkBtn').onclick = () => openTile(activeTab(), null);
 $('#addcat').onclick = addCategory;
 $('#addTile').onclick = () => openTile(activeTab(), null);
+$('#addTodo').onclick = addTodoCard;
+$('#snippetBtn').onclick = () => { renderSnippets(); $('#snippetDlg').showModal(); };
+$('#snippetAddForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const title = f.title.value.trim(), text = f.text.value.trim();
+  if (!title || !text) { toast('Enter a title and text'); return; }
+  cfg.snippets.push({ id: uid(), title, text });
+  f.reset();
+  save(); renderSnippets();
+});
 $('#autoLayout').onclick = () => {
   if (!confirm('Reset group positions to automatic layout? Sizes are kept.')) return;
   activeTab().freeLayout = false;
@@ -1088,6 +1297,7 @@ $('#setBtn').onclick = () => {
   const f = $('#setForm');
   f.engine.value = cfg.engine; f.theme.value = cfg.theme;
   f.newtab.checked = !!cfg.newtab; f.searchNewtab.checked = !!cfg.searchNewtab; f.scratchKeep.checked = !!cfg.scratchKeep; f.autoFavicon.checked = !!cfg.autoFavicon; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
+  f.todoHideMin.value = cfg.todoHideMin; f.todoDeleteDays.value = cfg.todoDeleteDays;
   lastExpText(); fillBackups(); linkInfo();
   $('#setDlg').showModal();
 };
@@ -1103,6 +1313,8 @@ $('#setForm').addEventListener('change', () => {
   cfg.autoFavicon = f.autoFavicon.checked;
   cfg.iconSize = +f.iconSize.value || 20; $('#icoVal').textContent = cfg.iconSize;
   cfg.backupDays = Math.max(0, parseInt(f.backupDays.value, 10) || 0);
+  cfg.todoHideMin = Math.max(0, parseInt(f.todoHideMin.value, 10) || 0);
+  cfg.todoDeleteDays = Math.max(0, parseInt(f.todoDeleteDays.value, 10) || 0);
   save(); render();
 });
 $('#exportBtn').onclick = doExport;
@@ -1121,22 +1333,41 @@ $('#file').onchange = async e => {
     }
     if (data && data.exportType === 'tab' && data.tab) { importTab(data.tab); e.target.value = ''; return; }
     if (data && data.exportType === 'category' && data.category) { importCategory(data.category); e.target.value = ''; return; }
+    if (data && data.exportType === 'todo' && data.todo) { importTodoCard(data.todo); e.target.value = ''; return; }
     if (!data || !(Array.isArray(data.categories) || Array.isArray(data.tabs))) throw new Error('bad shape');
     migrateConfig(data);
-    const normTile = t => t && t.type === 'copy'
-      ? { id: t.id || uid(), name: t.name || 'Untitled', type: 'copy', text: String(t.text || ''), icon: t.icon || '' }
-      : { id: t.id || uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' };
+    const snipIdMap = new Map();
+    data.snippets = (data.snippets || []).map(s => {
+      const nid = uid();
+      snipIdMap.set(s.id, nid);
+      return { id: nid, title: String(s.title || 'Untitled'), text: String(s.text || '') };
+    });
+    const normTile = t => {
+      if (t && t.type === 'copy') {
+        const nt = { id: t.id || uid(), name: t.name || 'Untitled', type: 'copy', text: String(t.text || ''), icon: t.icon || '' };
+        if (t.snippetId && snipIdMap.has(t.snippetId)) nt.snippetId = snipIdMap.get(t.snippetId);
+        return nt;
+      }
+      return { id: t.id || uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' };
+    };
+    const normTodo = c => ({
+      id: c.id || uid(), name: c.name || 'Card',
+      items: (c.items || []).map(it => ({ id: it.id || uid(), text: String(it.text || ''), checked: !!it.checked, doneAt: it.checked ? (it.doneAt || Date.now()) : null })),
+    });
     data.tabs.forEach(tab => {
       tab.id = tab.id || uid();
       tab.name = tab.name || 'Tab';
       tab.tiles = (tab.tiles || []).map(normTile);
+      tab.todos = (tab.todos || []).map(normTodo);
       (tab.categories || []).forEach(c => { c.id = c.id || uid(); c.tiles = (c.tiles || []).map(normTile); });
     });
-    if (!data.tabs.length) data.tabs.push({ id: uid(), name: 'Home', freeLayout: false, categories: [] });
+    if (!data.tabs.length) data.tabs.push({ id: uid(), name: 'Home', freeLayout: false, categories: [], tiles: [], todos: [] });
     if (!data.tabs.some(t => t.id === data.activeTab)) data.activeTab = data.tabs[0].id;
     data.scratchpad = (data.scratchpad || []).map(s => ({ id: s.id || uid(), name: s.name || '', url: safeUrl(s.url || '#'), icon: s.icon || '' }));
     if (!isHttpUrl(data.engine)) delete data.engine; else data.engine = safeUrl(data.engine);
     data.autoFavicon = !!data.autoFavicon;
+    data.todoHideMin = Math.max(0, parseInt(data.todoHideMin, 10) || 0);
+    data.todoDeleteDays = Math.max(0, parseInt(data.todoDeleteDays, 10) || 0);
     cfg = Object.assign(DEFAULT(), data); delete cfg.status;
     save(); render(); toast('Imported');
   } catch (err) { toast('Invalid JSON config'); }
@@ -1264,11 +1495,22 @@ function downloadJSON(data, name) {
   a.click(); URL.revokeObjectURL(a.href);
   toast('Exported ' + name);
 }
+/* A single tab/group/card export travels without the Snippets shelf, so any tile
+   linked to a snippet is turned into an independent snapshot of its current text. */
+function stripSnippetLinks(tiles) {
+  tiles.forEach(t => { if (t.snippetId) { t.text = resolveCopyText(t); delete t.snippetId; } });
+  return tiles;
+}
 function doExportTab(tab) {
-  downloadJSON({ version: 1, exportType: 'tab', tab: JSON.parse(JSON.stringify(tab)) }, 'startpage-tab-' + slugify(tab.name) + '.json');
+  const clone = JSON.parse(JSON.stringify(tab));
+  stripSnippetLinks(clone.tiles || []);
+  (clone.categories || []).forEach(c => stripSnippetLinks(c.tiles || []));
+  downloadJSON({ version: 1, exportType: 'tab', tab: clone }, 'startpage-tab-' + slugify(tab.name) + '.json');
 }
 function doExportCategory(cat) {
-  downloadJSON({ version: 1, exportType: 'category', category: JSON.parse(JSON.stringify(cat)) }, 'startpage-group-' + slugify(cat.name) + '.json');
+  const clone = JSON.parse(JSON.stringify(cat));
+  stripSnippetLinks(clone.tiles || []);
+  downloadJSON({ version: 1, exportType: 'category', category: clone }, 'startpage-group-' + slugify(cat.name) + '.json');
 }
 function importNormTile(t) {
   const nt = (t && t.type === 'copy')

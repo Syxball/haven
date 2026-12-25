@@ -8,6 +8,8 @@ A local, self-contained startup page / dashboard in the spirit of Homarr: a sing
 - Groups (categories) in bordered boxes: drag to move anywhere, resize both ways, tiles wrap inside
 - Tiles with emoji, image URL or favicon icons; configurable icon size (default 20px)
 - Lock icon: add, edit, delete, rename, clone and export tiles/groups/tabs anytime (locked or not); the lock itself only gates moving, resizing and reordering
+- To-do cards: a checklist board item (like a group), with done items auto-hiding and auto-deleting after configurable timers
+- Snippets shelf: saved copy-text snippets, pinnable to the board as a linked copy tile that stays in sync with the shelf
 - Search bar with a choice of search engine; known-app/brand/tech/language icon picker for tiles
 - Themes: Dark, Light, Catppuccin Mocha
 - Settings stored in the browser and exportable/importable as JSON
@@ -50,5 +52,6 @@ Open `haven.html` in a browser (and set it as your homepage if you like). Your t
 | 1.0.0 | 2026-12-21 | Stephen | Version bumped to 1.0.0 as part of renaming the project (and its GitHub repo) from html-startup-page to Haven; no functional changes |
 | 1.1.0 | 2026-12-25 | Stephen | Automatic favicon lookup for tiles without an icon is now off by default (new Settings toggle to turn it back on) — fixes a privacy leak where every page load pinged every bookmarked site |
 | 1.2.0 | 2026-12-25 | Stephen | Replace the Edit button with a lock icon; content actions (add/edit/delete/clone/rename/export) now work whether locked or not, and unlocking is reserved for moving, resizing and reordering |
+| 1.3.0 | 2026-12-25 | Stephen | New board item type: to-do cards (checklist, auto-hide/auto-delete done items). New Snippets shelf: saved copy-text snippets that can be pinned to the board as a linked, always-in-sync copy tile |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._
