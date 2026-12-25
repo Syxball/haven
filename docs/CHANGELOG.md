@@ -1,3 +1,8 @@
+## 1.1.2 (2026-12-25)
+
+- Security: `safeUrl` now strips any `user:pass@` userinfo from a URL before it's saved, so a credential typed or pasted into a tile, scratchpad entry, or custom search engine never ends up stored in localStorage, a backup, or an exported JSON file — applied at tile-dialog save, scratchpad add, and all JSON import paths (full config, single tab, single group) — closes #37
+- URLs without credentials are returned completely unchanged (no reformatting), so this only affects the rare case where a link actually has one
+
 ## 1.1.1 (2026-12-25)
 
 - Add 15 more icons to the "Known app" picker's Companies & brands group: Audible, Epic Games Store, GOG, Goodreads, HP, Humble Bundle, itch.io, Libby, Lutris, Steam, Twitch, Wikipedia, WineHQ, Xbox, YNAB

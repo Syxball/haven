@@ -233,7 +233,17 @@ const el = (tag, props = {}, ...kids) => {
 function isHttpUrl(u) {
   try { return /^https?:$/.test(new URL(u).protocol); } catch (e) { return false; }
 }
-function safeUrl(u) { return isHttpUrl(u) ? u : '#'; }
+/* Also strips any userinfo (user:pass@) from the URL, so a credential typed or pasted
+   into a link never ends up stored in localStorage, a backup, or an exported JSON file. */
+function safeUrl(u) {
+  if (!isHttpUrl(u)) return '#';
+  try {
+    const p = new URL(u);
+    if (!p.username && !p.password) return u; // unchanged: avoid reformatting URLs that don't need stripping
+    p.username = ''; p.password = '';
+    return p.href;
+  } catch (e) { return '#'; }
+}
 /* Drop __proto__/constructor/prototype keys while parsing so a crafted JSON file
    (import, or localStorage/backups if tampered with) can't pollute the merged config's prototype. */
 function safeJSONParse(text) {
@@ -923,7 +933,7 @@ $('#scratchAddForm').addEventListener('submit', e => {
   if (!url) return;
   if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
   if (!isHttpUrl(url)) { toast('Only http:// and https:// links are allowed'); return; }
-  cfg.scratchpad.push({ id: uid(), name: f.name.value.trim(), url, icon: '' });
+  cfg.scratchpad.push({ id: uid(), name: f.name.value.trim(), url: safeUrl(url), icon: '' });
   f.reset();
   save(); renderScratch();
 });
@@ -965,7 +975,7 @@ function openTile(cat, t) {
       let url = f.url.value.trim();
       if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
       if (!isHttpUrl(url)) { toast('Only http:// and https:// links are allowed'); return; }
-      data = { name: f.name.value.trim(), type: 'link', url, icon: f.icon.value.trim() };
+      data = { name: f.name.value.trim(), type: 'link', url: safeUrl(url), icon: f.icon.value.trim() };
     }
     const dest = containerFor(f.group.value) || tab;
     if (t) {
@@ -1053,7 +1063,7 @@ $('#file').onchange = async e => {
     if (!data.tabs.length) data.tabs.push({ id: uid(), name: 'Home', freeLayout: false, categories: [] });
     if (!data.tabs.some(t => t.id === data.activeTab)) data.activeTab = data.tabs[0].id;
     data.scratchpad = (data.scratchpad || []).map(s => ({ id: s.id || uid(), name: s.name || '', url: safeUrl(s.url || '#'), icon: s.icon || '' }));
-    if (!isHttpUrl(data.engine)) delete data.engine;
+    if (!isHttpUrl(data.engine)) delete data.engine; else data.engine = safeUrl(data.engine);
     data.autoFavicon = !!data.autoFavicon;
     cfg = Object.assign(DEFAULT(), data); delete cfg.status;
     save(); render(); toast('Imported');
