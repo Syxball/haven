@@ -554,6 +554,7 @@ function openTileMenu(e, cat, t) {
 }
 function openGroupMenu(e, tab, cat, i) {
   e.preventDefault();
+  e.stopPropagation();
   closeCtxMenu();
   const mk = (label, fn, danger) => {
     const b = el('button', { textContent: label, className: danger ? 'danger' : '' });
@@ -571,6 +572,36 @@ function openGroupMenu(e, tab, cat, i) {
     mk('Export', () => doExportCategory(cat)),
     mk('Delete', () => deleteCategory(tab, cat, i), true)
   );
+  const menu = el('div', { className: 'ctxmenu' }, ...items);
+  menu.style.visibility = 'hidden';
+  document.body.append(menu);
+  ctxMenuEl = menu;
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - mw - 4)) + 'px';
+  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - mh - 4)) + 'px';
+  menu.style.visibility = 'visible';
+  setTimeout(() => {
+    document.addEventListener('click', closeCtxMenu, true);
+    document.addEventListener('contextmenu', closeCtxMenu, true);
+    document.addEventListener('keydown', ctxMenuEsc, true);
+  }, 0);
+}
+function addCategory() {
+  const n = prompt('Category name');
+  if (!n) return;
+  const c = { id: uid(), name: n, tiles: [] };
+  if (activeTab().freeLayout) {
+    let b = 0;
+    document.querySelectorAll('#main .cat').forEach(x => { b = Math.max(b, x.offsetTop + x.offsetHeight); });
+    c.x = 32; c.y = Math.ceil((b + 20) / 10) * 10;
+  }
+  activeTab().categories.push(c); save(); render();
+}
+function openCanvasMenu(e) {
+  e.preventDefault();
+  closeCtxMenu();
+  const mk = (label, fn) => { const b = el('button', { textContent: label }); b.onclick = () => { closeCtxMenu(); fn(); }; return b; };
+  const items = [mk('Add tile', () => openTile(activeTab(), null)), mk('Add group', addCategory)];
   const menu = el('div', { className: 'ctxmenu' }, ...items);
   menu.style.visibility = 'hidden';
   document.body.append(menu);
@@ -643,6 +674,7 @@ document.addEventListener('keydown', e => {
 });
 $('#main').addEventListener('dragover', e => { if (unlocked && dragged) e.preventDefault(); });
 $('#main').addEventListener('drop', e => { e.preventDefault(); dropOnCanvas(e); });
+$('#main').addEventListener('contextmenu', openCanvasMenu);
 
 /* ---------- movable groups ---------- */
 function fitCanvas() {
@@ -1026,17 +1058,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 /* ---------- settings + JSON ---------- */
 $('#lockBtn').onclick = () => { unlocked = !unlocked; render(); };
 $('#addLinkBtn').onclick = () => openTile(activeTab(), null);
-$('#addcat').onclick = () => {
-  const n = prompt('Category name');
-  if (!n) return;
-  const c = { id: uid(), name: n, tiles: [] };
-  if (activeTab().freeLayout) {
-    let b = 0;
-    document.querySelectorAll('#main .cat').forEach(x => { b = Math.max(b, x.offsetTop + x.offsetHeight); });
-    c.x = 32; c.y = Math.ceil((b + 20) / 10) * 10;
-  }
-  activeTab().categories.push(c); save(); render();
-};
+$('#addcat').onclick = addCategory;
 $('#addTile').onclick = () => openTile(activeTab(), null);
 $('#autoLayout').onclick = () => {
   if (!confirm('Reset group positions to automatic layout? Sizes are kept.')) return;

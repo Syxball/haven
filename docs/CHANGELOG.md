@@ -1,3 +1,7 @@
+## 1.2.3 (2026-12-25)
+
+- Right-click the empty board space outside any group for Add tile / Add group, alongside the existing "+ Add category" / "+ Add standalone tile" buttons at the bottom of the board
+
 ## 1.2.2 (2026-12-25)
 
 - Remove each group's "+ Add tile" button; right-click anywhere in a group (its heading or its empty space) instead, for a new menu with Add tile, Rename, Clone, Export, Delete (always), plus Move up/down and Auto size (while unlocked)
