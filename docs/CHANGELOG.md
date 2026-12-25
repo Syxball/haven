@@ -1,3 +1,8 @@
+## 1.1.3 (2026-12-25)
+
+- Security: JSON import now rejects a file over 5 MB before parsing it, with a clear message, instead of failing later (or silently) once it's too big to fit in localStorage
+- Security: if an imported config/tab/group contains tile or scratchpad icons hosted on an external site (not emoji, a data URI, or blank), importing now asks for confirmation first, since loading them will make a request to those sites every time this page opens — closes #38
+
 ## 1.1.2 (2026-12-25)
 
 - Security: `safeUrl` now strips any `user:pass@` userinfo from a URL before it's saved, so a credential typed or pasted into a tile, scratchpad entry, or custom search engine never ends up stored in localStorage, a backup, or an exported JSON file — applied at tile-dialog save, scratchpad add, and all JSON import paths (full config, single tab, single group) — closes #37

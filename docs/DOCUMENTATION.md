@@ -13,7 +13,7 @@ A local startup page: one `haven.html` that shows your bookmarks as tiles inside
 - **Reorder tiles:** drag tiles within a group or onto another group in Edit mode.
 - **Settings:** search engine, theme (Dark, Light, Catppuccin Mocha), 12 or 24 hour clock, icon size, backup reminder interval, open links in a new tab, automatic favicon lookup for tiles without an icon (off by default — see Privacy below).
 - **Saving:** everything is saved in the browser (localStorage) after each change.
-- **Export / Import JSON:** Settings > Export JSON writes `startpage-config-YYYY-MM-DD.json`; Import JSON loads one. Use this to move your setup between machines. In Firefox the file goes to the browser's download folder (set it in Firefox Settings > General > Downloads).
+- **Export / Import JSON:** Settings > Export JSON writes `startpage-config-YYYY-MM-DD.json`; Import JSON loads one (also accepts a single exported tab or group). Use this to move your setup between machines. In Firefox the file goes to the browser's download folder (set it in Firefox Settings > General > Downloads). A file over 5 MB is rejected; an import with externally-hosted icons asks for confirmation first (see Privacy below).
 - **Automatic backups:** the last 30 changes are kept; restore one from Settings. Moves and resizes are saved but not added to this list.
 - **Backup reminder:** a "Backup due" button appears in the header after the configured number of days without an export (0 turns it off).
 - **Autosave file (Chrome, Edge, Arc only):** Settings > Link file writes the config to a chosen file after every edit. Not available in Firefox or Safari.
@@ -21,6 +21,8 @@ A local startup page: one `haven.html` that shows your bookmarks as tiles inside
 ## Privacy
 
 Automatic favicon lookup (Settings) is off by default. When on, any tile or scratchpad link without an explicit icon makes a request to that site's own origin on every page load to fetch its favicon — which reveals you have it bookmarked just by opening this page. Turn it on only if you're fine with that trade-off; otherwise set icons explicitly (emoji, the Known-app picker, or an image URL) for the tiles you want to look nicer.
+
+The same trade-off applies to icons that come from an import: if an imported config, tab or group sets a tile's icon to an external image URL, importing it asks for confirmation first, since that icon will load from its own site every time this page opens — regardless of the automatic-lookup setting above.
 
 ## Architecture
 

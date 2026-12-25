@@ -249,6 +249,20 @@ function safeUrl(u) {
 function safeJSONParse(text) {
   return JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
 }
+/* Counts icon fields that are remote image URLs (http/https), as opposed to emoji, a data URI,
+   or blank — used to warn before an import silently starts loading images from other sites. */
+function countRemoteIcons(data) {
+  let n = 0;
+  const walk = v => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (v && typeof v === 'object') {
+      if (typeof v.icon === 'string' && /^https?:/i.test(v.icon)) n++;
+      Object.values(v).forEach(walk);
+    }
+  };
+  walk(data);
+  return n;
+}
 
 /* Known apps/brands/tech: direct links to each vendor's own icon, for tiles
    whose target doesn't serve a discoverable favicon (e.g. local admin consoles
@@ -1042,11 +1056,18 @@ $('#setForm').addEventListener('change', () => {
 });
 $('#exportBtn').onclick = doExport;
 $('#importBtn').onclick = () => $('#file').click();
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 $('#file').onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
+  if (file.size > MAX_IMPORT_BYTES) { toast('Import file is too large (over 5 MB) — not loaded'); e.target.value = ''; return; }
   try {
     const data = safeJSONParse(await file.text());
+    const n = countRemoteIcons(data);
+    if (n > 0) {
+      const msg = `This import has ${n} icon${n === 1 ? '' : 's'} hosted on an external site — loading ${n === 1 ? 'it' : 'them'} will make a request to that site every time this page opens.\n\nContinue with the import?`;
+      if (!confirm(msg)) { e.target.value = ''; return; }
+    }
     if (data && data.exportType === 'tab' && data.tab) { importTab(data.tab); e.target.value = ''; return; }
     if (data && data.exportType === 'category' && data.category) { importCategory(data.category); e.target.value = ''; return; }
     if (!data || !(Array.isArray(data.categories) || Array.isArray(data.tabs))) throw new Error('bad shape');
