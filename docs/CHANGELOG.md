@@ -1,3 +1,8 @@
+## 1.1.1 (2026-12-25)
+
+- Add 15 more icons to the "Known app" picker's Companies & brands group: Audible, Epic Games Store, GOG, Goodreads, HP, Humble Bundle, itch.io, Libby, Lutris, Steam, Twitch, Wikipedia, WineHQ, Xbox, YNAB
+- Every new entry's icon URL was curl-verified (200) against its vendor's own site, matching the existing list's bar; Battle.net and PlayStation were looked at but skipped (no working vendor-hosted favicon — 404 and a 1x1 placeholder image respectively)
+
 ## 1.1.0 (2026-12-25)
 
 - Security/privacy: automatic favicon lookup for tiles without an icon is now off by default, behind a new Settings toggle ("Automatically look up icons for tiles without one set"). Previously every tile without a manually-set icon silently probed its origin's `favicon.ico`/`apple-touch-icon.png`/etc. on every render, revealing visits to those sites just by opening this page — closes #7
