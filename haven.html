@@ -83,9 +83,6 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .tabbtn .label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 .tabbtn.active{background:var(--accent);color:#fff}
 .tabbtn.drag{opacity:.4}
-.tabbtn .tools{display:none;gap:2px;flex:none}
-.tabbtn:hover .tools,.tabbtn:focus-within .tools{display:flex}
-.tabbtn .tools button{padding:1px 6px;font-size:.7rem;cursor:pointer}
 #addTab{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:10px;background:none;border:1px dashed var(--muted);color:var(--muted);flex:0 0 auto;font-size:1.1rem;line-height:1}
 </style>
 </head>
@@ -586,6 +583,48 @@ function openGroupMenu(e, tab, cat, i) {
     document.addEventListener('keydown', ctxMenuEsc, true);
   }, 0);
 }
+function openTabMenu(e, tab, i) {
+  e.preventDefault();
+  e.stopPropagation();
+  closeCtxMenu();
+  const mk = (label, fn, danger) => {
+    const b = el('button', { textContent: label, className: danger ? 'danger' : '' });
+    b.onclick = () => { closeCtxMenu(); fn(); };
+    return b;
+  };
+  const items = [
+    mk('Rename', () => { const n = prompt('Tab name', tab.name); if (n) { tab.name = n; save(); render(); } }),
+    mk('Clone tab', () => {
+      const idx = cfg.tabs.indexOf(tab);
+      const clone = cloneTab(tab);
+      cfg.tabs.splice(idx + 1, 0, clone);
+      cfg.activeTab = clone.id;
+      save(); render();
+    }),
+    mk('Export tab as JSON', () => doExportTab(tab)),
+    mk('Delete tab', () => {
+      if (cfg.tabs.length <= 1) { toast('Must have at least one tab'); return; }
+      if (!confirm('Delete tab "' + tab.name + '" and everything in it?')) return;
+      const idx = cfg.tabs.indexOf(tab);
+      cfg.tabs.splice(idx, 1);
+      if (cfg.activeTab === tab.id) cfg.activeTab = cfg.tabs[0].id;
+      save(); render();
+    }, true),
+  ];
+  const menu = el('div', { className: 'ctxmenu' }, ...items);
+  menu.style.visibility = 'hidden';
+  document.body.append(menu);
+  ctxMenuEl = menu;
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - mw - 4)) + 'px';
+  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - mh - 4)) + 'px';
+  menu.style.visibility = 'visible';
+  setTimeout(() => {
+    document.addEventListener('click', closeCtxMenu, true);
+    document.addEventListener('contextmenu', closeCtxMenu, true);
+    document.addEventListener('keydown', ctxMenuEsc, true);
+  }, 0);
+}
 function addCategory() {
   const n = prompt('Category name');
   if (!n) return;
@@ -883,7 +922,8 @@ function renderTabs() {
   bar.replaceChildren();
   cfg.tabs.forEach((tab, i) => {
     const btn = el('div', { className: 'tabbtn' + (tab.id === cfg.activeTab ? ' active' : ''), title: tab.name, draggable: unlocked });
-    btn.onclick = e => { if (e.target.closest('button')) return; cfg.activeTab = tab.id; save(true); render(); };
+    btn.onclick = () => { cfg.activeTab = tab.id; save(true); render(); };
+    btn.addEventListener('contextmenu', e => openTabMenu(e, tab, i));
     btn.addEventListener('dragstart', e => { tabDragged = i; btn.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
     btn.addEventListener('dragend', () => btn.classList.remove('drag'));
     btn.addEventListener('dragover', e => { if (unlocked && tabDragged !== null) e.preventDefault(); });
@@ -896,28 +936,6 @@ function renderTabs() {
       save(); render();
     });
     btn.append(el('span', { className: 'label', textContent: tab.name }));
-    const tools = el('span', { className: 'tools' });
-    const mk = (label, title, fn) => { const b = el('button', { textContent: label, title }); b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
-    tools.append(
-      mk('✎', 'Rename', () => { const n = prompt('Tab name', tab.name); if (n) { tab.name = n; save(); render(); } }),
-      mk('⧉', 'Clone tab', () => {
-        const idx = cfg.tabs.indexOf(tab);
-        const clone = cloneTab(tab);
-        cfg.tabs.splice(idx + 1, 0, clone);
-        cfg.activeTab = clone.id;
-        save(); render();
-      }),
-      mk('⬇', 'Export this tab as JSON', () => doExportTab(tab)),
-      mk('×', 'Delete tab', () => {
-        if (cfg.tabs.length <= 1) { toast('Must have at least one tab'); return; }
-        if (!confirm('Delete tab "' + tab.name + '" and everything in it?')) return;
-        const idx = cfg.tabs.indexOf(tab);
-        cfg.tabs.splice(idx, 1);
-        if (cfg.activeTab === tab.id) cfg.activeTab = cfg.tabs[0].id;
-        save(); render();
-      })
-    );
-    btn.append(tools);
     bar.append(btn);
   });
   const add = el('button', { id: 'addTab', textContent: '+', title: 'Add tab' });

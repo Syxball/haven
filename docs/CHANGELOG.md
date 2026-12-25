@@ -1,3 +1,7 @@
+## 1.2.4 (2026-12-25)
+
+- Tabs: replace the hover-revealed tool row (Rename ✎, Clone tab ⧉, Export ⬇, Delete ×) with a right-click menu, matching tiles/groups/canvas — left-click still just switches tabs
+
 ## 1.2.3 (2026-12-25)
 
 - Right-click the empty board space outside any group for Add tile / Add group, alongside the existing "+ Add category" / "+ Add standalone tile" buttons at the bottom of the board
