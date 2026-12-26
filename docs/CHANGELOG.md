@@ -1,3 +1,8 @@
+## 1.4.0 (2026-12-26)
+
+- "Move to…" on a tile's right-click menu moves it to a chosen tab and, within it, a group or standalone — works across tabs, not just within the current one (issue #28). "Move to tab…" on a group's menu moves the whole group, with its tiles, to another tab (shown only when there's more than one tab)
+- This closes out issue #28 — right-click coverage for groups, tabs and the empty board had already shipped earlier; this was the one remaining piece
+
 ## 1.3.3 (2026-12-26)
 
 - Remove "Reset layout" entirely (issue #41) — it was the last button left in the old bottom-of-board bar, with no replacement elsewhere; the board's free-layout positions can still be moved by hand while unlocked

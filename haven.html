@@ -133,6 +133,13 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   </div>
 </form></dialog>
 
+<dialog id="moveDlg"><form method="dialog" id="moveForm">
+  <h3 id="moveTitle">Move</h3>
+  <label>Destination tab</label><select name="tab"></select>
+  <div id="moveGroupRow"><label>Destination group</label><select name="group"></select></div>
+  <div class="row"><button value="cancel" type="button" data-close>Cancel</button><button class="primary" value="ok">Move</button></div>
+</form></dialog>
+
 <dialog id="setDlg"><form method="dialog" id="setForm">
   <h3>Settings</h3>
   <label>Search engine</label>
@@ -422,6 +429,10 @@ function containerFor(id) {
   const tab = activeTab();
   return id === tab.id ? tab : tab.categories.find(c => c.id === id);
 }
+/* Like containerFor, but for an arbitrary (possibly inactive) tab — used when moving a tile/group to another tab. */
+function containerIn(tab, id) {
+  return id === tab.id ? tab : tab.categories.find(c => c.id === id);
+}
 const BKEY = 'startpage.backups.v1';
 let linked = null, saveTimer = null;
 function save(noSnap) {
@@ -586,7 +597,11 @@ function openTileMenu(e, cat, t) {
     mkMenuItem('Copy link', () => copyText(t.url, 'Link copied')),
     mkMenuItem('Duplicate', () => cloneTileInPlace(cat, t)),
   ];
-  items.push(mkMenuItem('Edit', () => openTile(cat, t)), mkMenuItem('Delete', () => deleteTile(cat, t), true));
+  items.push(
+    mkMenuItem('Move to…', () => openMoveDialog('tile', { cat, t })),
+    mkMenuItem('Edit', () => openTile(cat, t)),
+    mkMenuItem('Delete', () => deleteTile(cat, t), true)
+  );
   showCtxMenu(e, items);
 }
 function openGroupMenu(e, tab, cat, i) {
@@ -599,8 +614,9 @@ function openGroupMenu(e, tab, cat, i) {
     mkMenuItem('Rename', () => { const n = prompt('Category name', cat.name); if (n) { cat.name = n; save(); render(); } }),
     mkMenuItem('Clone', () => cloneCategory(tab, cat, i)),
     mkMenuItem('Export', () => doExportCategory(cat)),
-    mkMenuItem('Delete', () => deleteCategory(tab, cat, i), true)
   );
+  if (cfg.tabs.length > 1) items.push(mkMenuItem('Move to tab…', () => openMoveDialog('group', { tab, cat })));
+  items.push(mkMenuItem('Delete', () => deleteCategory(tab, cat, i), true));
   showCtxMenu(e, items);
 }
 function openTabMenu(e, tab, i) {
@@ -672,6 +688,56 @@ function openCanvasMenu(e) {
     mkMenuItem('Add snippet', () => quickAddSnippet(null)),
   ];
   showCtxMenu(e, items);
+}
+function moveTileToDest(fromCat, t, destTab, destContainerId) {
+  const idx = fromCat.tiles.indexOf(t);
+  if (idx < 0) return;
+  const dest = containerIn(destTab, destContainerId) || destTab;
+  if (fromCat === dest) { toast('Already there'); return; }
+  fromCat.tiles.splice(idx, 1);
+  if (dest === destTab) {
+    if (destTab === activeTab()) { const s = nextTileSpot(); t.x = s.x; t.y = s.y; }
+    else { t.x = 0; t.y = 0; }
+  } else {
+    delete t.x; delete t.y;
+  }
+  dest.tiles.push(t);
+  save(); render();
+}
+function moveGroupToTab(fromTab, cat, destTab) {
+  if (fromTab === destTab) { toast('Already in that tab'); return; }
+  const idx = fromTab.categories.indexOf(cat);
+  if (idx < 0) return;
+  fromTab.categories.splice(idx, 1);
+  if (destTab.freeLayout) { if (cat.x == null) cat.x = 32; if (cat.y == null) cat.y = 32; } else { delete cat.x; delete cat.y; }
+  destTab.categories.push(cat);
+  save(); render();
+}
+function openMoveDialog(kind, payload) {
+  const f = $('#moveForm');
+  $('#moveTitle').textContent = kind === 'tile' ? 'Move tile to…' : 'Move group to tab…';
+  $('#moveGroupRow').style.display = kind === 'tile' ? '' : 'none';
+  f.tab.replaceChildren(...cfg.tabs.map(tb => el('option', { value: tb.id, textContent: tb.name + (tb === activeTab() ? ' (current)' : '') })));
+  f.tab.value = activeTab().id;
+  const fillGroups = () => {
+    if (kind !== 'tile') return;
+    const destTab = cfg.tabs.find(tb => tb.id === f.tab.value);
+    f.group.replaceChildren(
+      el('option', { value: destTab.id, textContent: 'No group (standalone on board)' }),
+      ...destTab.categories.map(c => el('option', { value: c.id, textContent: c.name }))
+    );
+  };
+  fillGroups();
+  f.tab.onchange = fillGroups;
+  const dlg = $('#moveDlg');
+  dlg.returnValue = '';
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'ok') return;
+    const destTab = cfg.tabs.find(tb => tb.id === f.tab.value);
+    if (kind === 'tile') moveTileToDest(payload.cat, payload.t, destTab, f.group.value);
+    else moveGroupToTab(payload.tab, payload.cat, destTab);
+  };
+  dlg.showModal();
 }
 
 let dragged = null;
