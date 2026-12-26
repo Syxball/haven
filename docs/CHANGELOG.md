@@ -1,8 +1,8 @@
-## 1.4.1 (2026-12-26)
+## 1.2.1 (2026-12-26)
 
-- Settings now shows the project name and current version ("haven v1.4.1") at the bottom, above the Done button
+- Settings now shows the project name and current version ("haven v1.2.1") at the bottom, above the Done button
 
-## 1.4.0 (2026-12-26)
+## 1.2.0 (2026-12-26)
 
 - Remove "Reset layout" entirely (issue #41) — it was the last button left in the old bottom-of-board bar, with no replacement elsewhere; the board's free-layout positions can still be moved by hand while unlocked
 - "Move to…" on a tile's right-click menu moves it to a chosen tab and, within it, a group or standalone — works across tabs, not just within the current one (issue #28). "Move to tab…" on a group's menu moves the whole group, with its tiles, to another tab (shown only when there's more than one tab). This closes out issue #28 — right-click coverage for groups, tabs and the empty board had already shipped earlier; this was the one remaining piece
@@ -15,71 +15,27 @@
 - Fix: tiles in a group could end up visibly different shapes after resizing — a tile's own name wrapping to 2 lines made it taller than shorter-named neighbors, and CSS Grid's default row-stretch then puffed the shorter ones out further to match. Names now clamp to a fixed 2-line height (ellipsis if longer) and the grid no longer stretches tiles to their row's tallest neighbor, so every tile is the same size regardless of name length or what else is in its row
 - Press "/" from anywhere on the board to jump focus to the search bar (issue #11, partial — just the search shortcut for now). A small "/" hint shows on the right of the search box when it's empty and unfocused, and disappears once you click in or type
 
-## 1.3.2 (2026-12-25)
-
-- Remove the bottom-of-board "+ Add category", "+ Add standalone tile" and "+ Add to-do card" buttons — all three are now redundant with the canvas right-click menu's Add group / Add tile / Add to-do card items. "Reset layout" is the only button left in that bottom bar
-
-## 1.3.1 (2026-12-25)
-
-- Remove the header's "+ Add link" button (issue #39) — deprecated now that right-clicking the empty board or a group's inside for "Add tile" does the same thing, matching the pattern the other add actions (Add group, Add to-do card, Add snippet) already follow
-
-## 1.3.0 (2026-12-25)
-
-- New board item: to-do cards (issue #29). A resizable/draggable card (like a group) holding a checklist. Right-click it for Add item, Clear done, Rename, Clone, Export, Delete, plus Move up/down and Auto size while unlocked; right-click an item for Edit/Delete. Add one via "+ Add to-do card" or right-clicking the empty board. Done items hide after a configurable number of minutes and are deleted for good after a configurable number of days (both in Settings, default 10 min / 30 days, 0 = never)
-- New global feature: Snippets shelf (issue #30), opened from a header button. A list of saved copy-text snippets, independent of any tab, with click-to-copy and "Pin to board" to drop a one-click copy tile for one onto the current board. A pinned tile stays linked to its shelf entry — editing the text from either place updates both. Right-click the empty canvas or inside a group for "Add snippet" to create one and pin it in one step. Deleting a shelf entry that's pinned somewhere converts those tiles into independent, no-longer-synced copy tiles rather than breaking them
-- A single tab/group export no longer travels with a dangling snippet link — a linked tile is turned into an independent snapshot of its current text first, since the Snippets shelf isn't included in that export
-- Refactored the five right-click menus (tile, group, tab, canvas, and now to-do card/item) onto two small shared helpers instead of near-duplicated positioning/dismissal code in each
-
-## 1.2.4 (2026-12-25)
-
-- Tabs: replace the hover-revealed tool row (Rename ✎, Clone tab ⧉, Export ⬇, Delete ×) with a right-click menu, matching tiles/groups/canvas — left-click still just switches tabs
-
-## 1.2.3 (2026-12-25)
-
-- Right-click the empty board space outside any group for Add tile / Add group, alongside the existing "+ Add category" / "+ Add standalone tile" buttons at the bottom of the board
-
-## 1.2.2 (2026-12-25)
-
-- Remove each group's "+ Add tile" button; right-click anywhere in a group (its heading or its empty space) instead, for a new menu with Add tile, Rename, Clone, Export, Delete (always), plus Move up/down and Auto size (while unlocked)
-- Group tools no longer appear as a hover-revealed button row on the heading — they're entirely in that right-click menu now
-- Right-clicking a tile no longer also opens the group's menu underneath it
-
-## 1.2.1 (2026-12-25)
-
-- Remove the inline Clone/Delete overlay buttons that used to sit on a tile's corners while unlocked — redundant now that the right-click menu's Edit/Delete/Duplicate work regardless of lock state, which is the one way to reach them
-
-## 1.2.0 (2026-12-25)
-
-- Replace the "Edit"/"Done" text button with a lock icon (🔒/🔓) next to Settings, and split what it gates: **locked** (default) now leaves every content action available — add/edit/delete/clone a tile, rename/clone/export/delete a group, rename/clone/export/delete a tab, and the right-click menu's Edit/Delete items (previously edit-mode-only). **Unlocked** is reserved for structural changes only: dragging tiles/groups to move them, resizing a group, dragging tiles between groups, tab drag-reorder, standalone-tile arrow-key nudging, and Auto size / Reset layout
-- Group and tab tool buttons (Rename, Clone, Export, Delete, etc.) are no longer shown only in edit mode — they're revealed by hovering (or keyboard-focusing) a group's heading or a tab button, locked or not
-- "+ Add tile" (per group), "+ Add category" and "+ Add standalone tile" are now always visible, matching "+ Add link"'s existing always-on behavior from v0.6.0
-- Clicking a tile is unchanged: it still opens the edit dialog while unlocked, and still navigates while locked — closes #27
-
-## 1.1.4 (2026-12-25)
-
-- Security: add a Content-Security-Policy meta tag hardening against unexpected code execution (`script-src`/`object-src`/`base-uri`/`form-action`/`frame-src`/`worker-src`/`manifest-src` locked down, no `'unsafe-eval'`) while explicitly keeping `img-src` open to `http:`/`https:`/`data:` so the favicon fallback chain, image-URL icons and Known-app vendor icons keep working. `script-src`/`style-src` still need `'unsafe-inline'` since the whole app is one inline file with no build step — see issue #36 for the reasoning
-- Not a "no network calls" policy (the app intentionally makes some for icons); narrower than originally filed — see the issue's comments
-
-## 1.1.3 (2026-12-25)
-
-- Security: JSON import now rejects a file over 5 MB before parsing it, with a clear message, instead of failing later (or silently) once it's too big to fit in localStorage
-- Security: if an imported config/tab/group contains tile or scratchpad icons hosted on an external site (not emoji, a data URI, or blank), importing now asks for confirmation first, since loading them will make a request to those sites every time this page opens — closes #38
-
-## 1.1.2 (2026-12-25)
-
-- Security: `safeUrl` now strips any `user:pass@` userinfo from a URL before it's saved, so a credential typed or pasted into a tile, scratchpad entry, or custom search engine never ends up stored in localStorage, a backup, or an exported JSON file — applied at tile-dialog save, scratchpad add, and all JSON import paths (full config, single tab, single group) — closes #37
-- URLs without credentials are returned completely unchanged (no reformatting), so this only affects the rare case where a link actually has one
-
-## 1.1.1 (2026-12-25)
-
-- Add 15 more icons to the "Known app" picker's Companies & brands group: Audible, Epic Games Store, GOG, Goodreads, HP, Humble Bundle, itch.io, Libby, Lutris, Steam, Twitch, Wikipedia, WineHQ, Xbox, YNAB
-- Every new entry's icon URL was curl-verified (200) against its vendor's own site, matching the existing list's bar; Battle.net and PlayStation were looked at but skipped (no working vendor-hosted favicon — 404 and a 1x1 placeholder image respectively)
-
 ## 1.1.0 (2026-12-25)
 
 - Security/privacy: automatic favicon lookup for tiles without an icon is now off by default, behind a new Settings toggle ("Automatically look up icons for tiles without one set"). Previously every tile without a manually-set icon silently probed its origin's `favicon.ico`/`apple-touch-icon.png`/etc. on every render, revealing visits to those sites just by opening this page — closes #7
 - Import sanitizes the new `autoFavicon` setting to a boolean
 - Default sample "GitHub" tile now ships with an explicit icon URL instead of relying on the (now off) favicon lookup
+- Add 15 more icons to the "Known app" picker's Companies & brands group: Audible, Epic Games Store, GOG, Goodreads, HP, Humble Bundle, itch.io, Libby, Lutris, Steam, Twitch, Wikipedia, WineHQ, Xbox, YNAB. Every entry's icon URL was curl-verified (200) against its vendor's own site; Battle.net and PlayStation were looked at but skipped (no working vendor-hosted favicon)
+- Security: `safeUrl` now strips any `user:pass@` userinfo from a URL before it's saved, so a credential typed or pasted into a tile, scratchpad entry, or custom search engine never ends up stored in localStorage, a backup, or an exported JSON file — applied at tile-dialog save, scratchpad add, and all JSON import paths (full config, single tab, single group) — closes #37. URLs without credentials are returned completely unchanged
+- Security: JSON import now rejects a file over 5 MB before parsing it, with a clear message, instead of failing later (or silently) once it's too big to fit in localStorage
+- Security: if an imported config/tab/group contains tile or scratchpad icons hosted on an external site (not emoji, a data URI, or blank), importing now asks for confirmation first, since loading them will make a request to those sites every time this page opens — closes #38
+- Security: add a Content-Security-Policy meta tag hardening against unexpected code execution (`script-src`/`object-src`/`base-uri`/`form-action`/`frame-src`/`worker-src`/`manifest-src` locked down, no `'unsafe-eval'`) while explicitly keeping `img-src` open to `http:`/`https:`/`data:` so the favicon fallback chain, image-URL icons and Known-app vendor icons keep working. `script-src`/`style-src` still need `'unsafe-inline'` since the whole app is one inline file with no build step — see issue #36. Not a "no network calls" policy (the app intentionally makes some for icons); narrower than originally filed
+- Replace the "Edit"/"Done" text button with a lock icon (🔒/🔓) next to Settings, and split what it gates: **locked** (default) now leaves every content action available — add/edit/delete/clone a tile, rename/clone/export/delete a group, rename/clone/export/delete a tab, and the right-click menu's Edit/Delete items (previously edit-mode-only). **Unlocked** is reserved for structural changes only: dragging tiles/groups to move them, resizing a group, dragging tiles between groups, tab drag-reorder, standalone-tile arrow-key nudging, and Auto size / Reset layout — closes #27
+- Group and tab tool buttons (Rename, Clone, Export, Delete, etc.) are no longer shown only in edit mode — they're revealed by hovering (or keyboard-focusing) a group's heading or a tab button, locked or not. "+ Add tile" (per group), "+ Add category" and "+ Add standalone tile" are now always visible, matching "+ Add link"'s existing always-on behavior from v0.6.0
+- Remove the inline Clone/Delete overlay buttons that used to sit on a tile's corners while unlocked — redundant now that the right-click menu's Edit/Delete/Duplicate work regardless of lock state
+- Remove each group's "+ Add tile" button; right-click anywhere in a group (its heading or its empty space) instead, for a new menu with Add tile, Rename, Clone, Export, Delete (always), plus Move up/down and Auto size (while unlocked). Group tools no longer appear as a hover-revealed button row, and right-clicking a tile no longer also opens the group's menu underneath it
+- Right-click the empty board space outside any group for Add tile / Add group, alongside the existing bottom-of-board buttons
+- Tabs: replace the hover-revealed tool row (Rename ✎, Clone tab ⧉, Export ⬇, Delete ×) with a right-click menu, matching tiles/groups/canvas — left-click still just switches tabs
+- New board item: to-do cards (issue #29). A resizable/draggable card (like a group) holding a checklist. Right-click it for Add item, Clear done, Rename, Clone, Export, Delete, plus Move up/down and Auto size while unlocked; right-click an item for Edit/Delete. Add one via "+ Add to-do card" or right-clicking the empty board. Done items hide after a configurable number of minutes and are deleted for good after a configurable number of days (both in Settings, default 10 min / 30 days, 0 = never)
+- New global feature: Snippets shelf (issue #30), opened from a header button. A list of saved copy-text snippets, independent of any tab, with click-to-copy and "Pin to board" to drop a one-click copy tile for one onto the current board. A pinned tile stays linked to its shelf entry — editing the text from either place updates both. Right-click the empty canvas or inside a group for "Add snippet" to create one and pin it in one step. Deleting a shelf entry that's pinned somewhere converts those tiles into independent, no-longer-synced copy tiles rather than breaking them. A single tab/group export no longer travels with a dangling snippet link — a linked tile is turned into an independent snapshot of its current text first
+- Refactored the right-click menus (tile, group, tab, canvas, to-do card/item) onto two small shared helpers instead of near-duplicated positioning/dismissal code in each
+- Remove the header's "+ Add link" button (issue #39) — deprecated now that right-clicking the empty board or a group's inside for "Add tile" does the same thing
+- Remove the bottom-of-board "+ Add category", "+ Add standalone tile" and "+ Add to-do card" buttons — all three are now redundant with the canvas right-click menu's Add group / Add tile / Add to-do card items. "Reset layout" is the only button left in that bottom bar
 
 ## 1.0.1 (2026-12-21)
 
