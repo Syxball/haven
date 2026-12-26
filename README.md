@@ -38,19 +38,6 @@ Open `haven.html` in a browser (and set it as your homepage if you like). Your t
 | Version | Date | Author | Notes |
 |---------|------|--------|-------|
 | 0.1.0 | 2026-12-17 | Stephen | Initial release: tiles, movable/resizable groups, themes, JSON export/import, backups |
-| 0.1.1 | 2026-12-17 | Stephen | Add default favicon for the page's own browser tab |
-| 0.2.0 | 2026-12-17 | Stephen | Smarter tile-icon fallback chain; known-app icon picker in the tile editor |
-| 0.3.0 | 2026-12-19 | Stephen | Scratchpad for holding links separate from groups: add/remove/reorder, promote to a tile, included in JSON export/import |
-| 0.3.1 | 2026-12-19 | Stephen | Add a setting to open search bar results in a new tab, independent of the tiles' new-tab setting |
-| 0.4.0 | 2026-12-19 | Stephen | Multiple tabs/pages (e.g. Work, Personal, School), each with its own groups and layout; old single-page configs auto-migrate into one "Home" tab |
-| 0.5.0 | 2026-12-19 | Stephen | Standalone tiles outside any group: freely positioned, drag in/out of groups, collision-avoiding placement, arrow-key nudging, dotted alignment grid in edit mode |
-| 0.6.0 | 2026-12-19 | Stephen | Reworked header (tabs/search/buttons in one row with a divider), tab clone/drag-reorder, "+ Add link" without edit mode, scratchpad "Add to Board" + keep-after-add setting + count badge, group picker in the tile dialog, safer group deletion, removed the clock |
-| 0.6.1 | 2026-12-20 | Stephen | Security: only http(s) URLs can ever be navigated to or saved (tiles, scratchpad, search engine, JSON import); move Settings' "Reset" to its own labeled "Reset to defaults" section at the bottom |
-| 0.6.2 | 2026-12-20 | Stephen | Security: strip `__proto__`/`constructor`/`prototype` keys when parsing stored config, backups, or an imported JSON file, so a crafted file can't pollute the merged config's prototype |
-| 0.7.0 | 2026-12-20 | Stephen | Expand the "Known app" icon picker with Companies & brands, Technology and Languages groups (40+ new verified icons) alongside the existing Self-hosted apps group, shown as optgroups |
-| 0.8.0 | 2026-12-20 | Stephen | Clone a single tile or a whole group (not just tabs); export a single tab or group as its own JSON file and import it back in (auto-detected alongside full-config import) |
-| 0.9.0 | 2026-12-20 | Stephen | Right-click a tile for a quick menu: Open in new tab, Copy link, Duplicate always available; Edit and Delete added when in edit mode |
-| 0.10.0 | 2026-12-20 | Stephen | New tile type: "Copy text" tiles copy a stored value (IP, command, snippet) to the clipboard on click instead of navigating; switch between Link/Copy text in the tile dialog |
 | 1.0.0 | 2026-12-21 | Stephen | Version bumped to 1.0.0 as part of renaming the project (and its GitHub repo) from html-startup-page to Haven; no functional changes |
 | 1.1.0 | 2026-12-25 | Stephen | Automatic favicon lookup off by default; security hardening (CSP, credential stripping, import size/icon checks); replace Edit button with a lock icon that gates structural changes only; right-click menus for tiles/groups/tabs/canvas; new to-do cards and Snippets shelf board items |
 | 1.2.0 | 2026-12-26 | Stephen | Right-click "Move to…"/"Move to tab…" across tabs; Scratchpad gets inline editing and Ctrl/Cmd+V bulk-add; Known-app picker sorts alphabetically; Snippets gets a count badge with Settings toggles for both badges; "/" focuses the search bar; fixes for inconsistent tile shapes and a to-do-dropping tab import bug |
