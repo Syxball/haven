@@ -1,3 +1,8 @@
+## 1.6.0 (2026-12-26)
+
+- Snippets button now has a count badge, matching Scratchpad's
+- Settings: two new checkboxes to show/hide the Scratchpad and Snippets header count badges independently, both on by default (issue #40)
+
 ## 1.5.1 (2026-12-26)
 
 - Known-app icon picker: optgroups (Companies & brands, Languages, Self-hosted apps, Technology) and the apps within each now list alphabetically, case-insensitive (issue #25)

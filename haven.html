@@ -26,7 +26,7 @@ button{font:inherit;color:var(--text);background:var(--panel2);border:0;border-r
 button:hover{filter:brightness(1.15)}
 button.primary{background:var(--accent);color:#fff}
 button.danger{background:var(--bad);color:#fff}
-#scratchBtn{position:relative}
+#scratchBtn,#snippetBtn{position:relative}
 .badge{display:none;position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;line-height:18px;text-align:center}
 .badge.on{display:block}
 main{padding:20px 32px 64px}
@@ -104,7 +104,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
     <button id="backupBtn" class="primary" hidden>Backup due</button>
     <button id="resumeBtn" class="primary" hidden>Resume autosave</button>
     <button id="scratchBtn">Scratchpad<span id="scratchCount" class="badge"></span></button>
-    <button id="snippetBtn">Snippets</button>
+    <button id="snippetBtn">Snippets<span id="snippetCount" class="badge"></span></button>
     <button id="setBtn">Settings</button>
     <button id="lockBtn">🔒</button>
   </div>
@@ -164,6 +164,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   <label class="chk"><input type="checkbox" name="searchNewtab"> Open search bar results in new tab</label>
   <label class="chk"><input type="checkbox" name="scratchKeep"> Keep links in scratchpad after adding to board</label>
   <label class="chk"><input type="checkbox" name="autoFavicon"> Automatically look up icons for tiles without one set (makes a request to each site every time this page loads)</label>
+  <label class="chk"><input type="checkbox" name="showScratchBadge"> Show count badge on the Scratchpad button</label>
+  <label class="chk"><input type="checkbox" name="showSnippetBadge"> Show count badge on the Snippets button</label>
   <hr style="border:0;border-top:1px solid var(--panel2);margin:16px 0">
   <div class="bar">
     <button type="button" id="exportBtn">Export JSON</button>
@@ -226,6 +228,7 @@ const DEFAULT = () => {
     version: 2,
     engine: 'https://www.google.com/search?q=',
     theme: 'dark', newtab: false, searchNewtab: false, scratchKeep: false, autoFavicon: false, backupDays: 7, iconSize: 20,
+    showScratchBadge: true, showSnippetBadge: true,
     todoHideMin: 10, todoDeleteDays: 30,
     scratchpad: [],
     snippets: [],
@@ -887,6 +890,7 @@ function render() {
   pruneAllTodos();
   applyMode();
   updateScratchBadge();
+  updateSnippetBadge();
   renderTabs();
   const tab = activeTab();
   const main = $('#main');
@@ -1131,6 +1135,7 @@ function deleteSnippet(id) {
   save(); render(); renderSnippets();
 }
 function renderSnippets() {
+  updateSnippetBadge();
   const list = $('#snippetList');
   list.replaceChildren();
   if (!cfg.snippets.length) { list.append(el('div', { id: 'scratchEmpty', textContent: 'No snippets saved yet.' })); return; }
@@ -1205,7 +1210,13 @@ function updateScratchBadge() {
   const n = cfg.scratchpad.length;
   const b = $('#scratchCount');
   b.textContent = n;
-  b.classList.toggle('on', n > 0);
+  b.classList.toggle('on', cfg.showScratchBadge && n > 0);
+}
+function updateSnippetBadge() {
+  const n = cfg.snippets.length;
+  const b = $('#snippetCount');
+  b.textContent = n;
+  b.classList.toggle('on', cfg.showSnippetBadge && n > 0);
 }
 function renderScratch() {
   updateScratchBadge();
@@ -1387,6 +1398,7 @@ $('#setBtn').onclick = () => {
   const f = $('#setForm');
   f.engine.value = cfg.engine; f.theme.value = cfg.theme;
   f.newtab.checked = !!cfg.newtab; f.searchNewtab.checked = !!cfg.searchNewtab; f.scratchKeep.checked = !!cfg.scratchKeep; f.autoFavicon.checked = !!cfg.autoFavicon; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
+  f.showScratchBadge.checked = !!cfg.showScratchBadge; f.showSnippetBadge.checked = !!cfg.showSnippetBadge;
   f.todoHideMin.value = cfg.todoHideMin; f.todoDeleteDays.value = cfg.todoDeleteDays;
   lastExpText(); fillBackups(); linkInfo();
   $('#setDlg').showModal();
@@ -1401,6 +1413,7 @@ $('#setForm').addEventListener('change', () => {
   cfg.engine = f.engine.value; cfg.theme = f.theme.value;
   cfg.newtab = f.newtab.checked; cfg.searchNewtab = f.searchNewtab.checked; cfg.scratchKeep = f.scratchKeep.checked;
   cfg.autoFavicon = f.autoFavicon.checked;
+  cfg.showScratchBadge = f.showScratchBadge.checked; cfg.showSnippetBadge = f.showSnippetBadge.checked;
   cfg.iconSize = +f.iconSize.value || 20; $('#icoVal').textContent = cfg.iconSize;
   cfg.backupDays = Math.max(0, parseInt(f.backupDays.value, 10) || 0);
   cfg.todoHideMin = Math.max(0, parseInt(f.todoHideMin.value, 10) || 0);
