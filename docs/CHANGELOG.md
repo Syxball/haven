@@ -1,3 +1,8 @@
+## 1.5.1 (2026-12-26)
+
+- Known-app icon picker: optgroups (Companies & brands, Languages, Self-hosted apps, Technology) and the apps within each now list alphabetically, case-insensitive (issue #25)
+- Fix: importing a single exported tab (the "exportType: tab" JSON) was silently dropping its to-do cards — they're now carried over like tiles and groups are
+
 ## 1.5.0 (2026-12-26)
 
 - Scratchpad: each row now has an "Edit" button to change its name/URL in place (issue #33)

@@ -397,9 +397,9 @@ const KNOWN_APPS = {
   ],
 };
 const knownIconSel = document.querySelector('select[name=knownIcon]');
-Object.entries(KNOWN_APPS).forEach(([group, apps]) => {
+Object.entries(KNOWN_APPS).sort(([a], [b]) => a.localeCompare(b)).forEach(([group, apps]) => {
   const og = el('optgroup', { label: group });
-  apps.forEach(([name, icon]) => og.append(el('option', { value: icon, textContent: name })));
+  [...apps].sort((a, b) => a[0].localeCompare(b[0])).forEach(([name, icon]) => og.append(el('option', { value: icon, textContent: name })));
   knownIconSel.append(og);
 });
 knownIconSel.onchange = () => {
@@ -1618,6 +1618,10 @@ function importTab(raw) {
     tiles: (raw.tiles || []).map(importNormTile),
     categories: (raw.categories || []).map(c => Object.assign(
       { id: uid(), name: c.name || 'Group', tiles: (c.tiles || []).map(importNormTile) },
+      raw.freeLayout ? { x: c.x, y: c.y, w: c.w, h: c.h } : {}
+    )),
+    todos: (raw.todos || []).map(c => Object.assign(
+      { id: uid(), name: c.name || 'Card', items: (c.items || []).map(it => ({ id: uid(), text: String(it.text || ''), checked: !!it.checked, doneAt: it.checked ? (it.doneAt || Date.now()) : null })) },
       raw.freeLayout ? { x: c.x, y: c.y, w: c.w, h: c.h } : {}
     )),
   };
