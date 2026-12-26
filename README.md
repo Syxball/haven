@@ -12,7 +12,7 @@ A local, self-contained startup page / dashboard in the spirit of Homarr: a sing
 - Snippets shelf: saved copy-text snippets, pinnable to the board as a linked copy tile that stays in sync with the shelf
 - Right-click "Move to…" moves a tile (or a whole group, with its tiles) to another tab, not just within the current one
 - Scratchpad: editable entries, plus Ctrl/Cmd+V on the board to bulk-add pasted links (one per line) in one go
-- Search bar with a choice of search engine; known-app/brand/tech/language icon picker for tiles
+- Search bar with a choice of search engine; known-app/brand/tech/language icon picker for tiles; press "/" from anywhere to focus it
 - Themes: Dark, Light, Catppuccin Mocha
 - Settings stored in the browser and exportable/importable as JSON
 - Safety nets: 30 rolling automatic backups, backup reminder every N days, optional autosave file (Chromium browsers only)
@@ -58,5 +58,6 @@ Open `haven.html` in a browser (and set it as your homepage if you like). Your t
 | 1.4.0 | 2026-12-26 | Stephen | Right-click "Move to…" on a tile (destination tab + group/standalone) and "Move to tab…" on a group (whole group with its tiles) — closes out the right-click menu coverage work |
 | 1.5.0 | 2026-12-26 | Stephen | Scratchpad: edit a row's name/URL in place; Ctrl/Cmd+V on the board bulk-adds pasted links (one per line) as scratchpad entries |
 | 1.6.0 | 2026-12-26 | Stephen | Snippets button gets a count badge; Settings can show/hide the Scratchpad and Snippets header badges independently |
+| 1.7.0 | 2026-12-26 | Stephen | Press "/" from anywhere on the board to focus the search bar, with a small on-screen hint |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._

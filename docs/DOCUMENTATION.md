@@ -6,6 +6,7 @@ A local startup page: one `haven.html` that shows your bookmarks as tiles inside
 
 ## Feature Guide
 
+- **Search bar:** press "/" from anywhere on the board (not while typing in a field or a dialog is open) to jump focus there; a small "/" hint shows on the right side of the box when it's empty and unfocused.
 - **Lock icon (next to Settings):** locked (default) is normal use. Content actions — add, edit, delete, clone, rename, export — work either way. Unlocking is only needed for moving, resizing or reordering things.
 - **Tiles:** right-click anywhere in a group, or the empty board, to add a tile. Icon can be an emoji, an image URL, or blank to fall back to the first letter — or, with automatic favicon lookup turned on, the site's own favicon (see Privacy below). Right-click a tile itself for Edit/Delete/Duplicate/"Move to…" (plus Open in new tab, Copy link) regardless of lock state — that's the only way to edit/delete a tile. "Move to…" picks a destination tab and, within it, a group or standalone — works across tabs, not just within the current one.
 - **Groups:** right-click anywhere in a group (its heading or its empty space) for its menu: Add tile, Rename, Clone, Export, Delete work locked or unlocked; Move up/down and "Auto size" only appear while unlocked; "Move to tab…" (only shown with 2+ tabs) moves the whole group, with its tiles, to another tab. Right-click the empty board for "Add group" to add a new one.

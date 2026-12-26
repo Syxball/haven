@@ -1,3 +1,7 @@
+## 1.7.0 (2026-12-26)
+
+- Press "/" from anywhere on the board to jump focus to the search bar (issue #11, partial — just the search shortcut for now). A small "/" hint shows on the right of the search box when it's empty and unfocused, and disappears once you click in or type
+
 ## 1.6.1 (2026-12-26)
 
 - Fix: tiles in a group could end up visibly different shapes after resizing — a tile's own name wrapping to 2 lines made it taller than shorter-named neighbors, and CSS Grid's default row-stretch then puffed the shorter ones out further to match. Names now clamp to a fixed 2-line height (ellipsis if longer) and the grid no longer stretches tiles to their row's tallest neighbor, so every tile is the same size regardless of name length or what else is in its row
