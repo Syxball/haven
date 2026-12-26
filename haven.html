@@ -49,8 +49,6 @@ body.unlocked .cat h2{cursor:move;user-select:none;-webkit-user-select:none;touc
 .tile .name{font-size:.9rem;font-weight:500;word-break:break-word}
 body.unlocked .tile{cursor:grab;outline:1px dashed var(--muted)}
 .tile.drag{opacity:.4}
-#autoLayout{display:none;margin-top:24px}
-body.unlocked #autoLayout{display:inline-block}
 .ctxmenu{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:2px;min-width:160px;padding:5px;background:var(--panel);border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ctxmenu button{width:100%;text-align:left;background:none;border-radius:8px;padding:8px 10px}
 .ctxmenu button:hover{background:var(--panel2);filter:none}
@@ -112,7 +110,6 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   </div>
 </header>
 <main id="main"></main>
-<main><button id="autoLayout">Reset layout</button></main>
 
 <dialog id="tileDlg"><form method="dialog" id="tileForm">
   <h3 id="tileTitle">Tile</h3>
@@ -1281,12 +1278,6 @@ $('#snippetAddForm').addEventListener('submit', e => {
   f.reset();
   save(); renderSnippets();
 });
-$('#autoLayout').onclick = () => {
-  if (!confirm('Reset group positions to automatic layout? Sizes are kept.')) return;
-  activeTab().freeLayout = false;
-  activeTab().categories.forEach(c => { delete c.x; delete c.y; });
-  save(true); render();
-};
 $('#setBtn').onclick = () => {
   const f = $('#setForm');
   f.engine.value = cfg.engine; f.theme.value = cfg.theme;

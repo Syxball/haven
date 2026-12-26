@@ -1,3 +1,7 @@
+## 1.3.3 (2026-12-26)
+
+- Remove "Reset layout" entirely (issue #41) — it was the last button left in the old bottom-of-board bar, with no replacement elsewhere; the board's free-layout positions can still be moved by hand while unlocked
+
 ## 1.3.2 (2026-12-25)
 
 - Remove the bottom-of-board "+ Add category", "+ Add standalone tile" and "+ Add to-do card" buttons — all three are now redundant with the canvas right-click menu's Add group / Add tile / Add to-do card items. "Reset layout" is the only button left in that bottom bar
