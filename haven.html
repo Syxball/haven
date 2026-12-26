@@ -1219,11 +1219,13 @@ function renderScratch() {
       el('div', { className: 'nm', textContent: s.name || s.url }),
       el('div', { className: 'u', textContent: s.url })
     ));
+    const edit = el('button', { textContent: 'Edit', title: 'Edit name/URL' });
+    edit.onclick = e => { e.stopPropagation(); editScratchEntry(i); };
     const toBoard = el('button', { textContent: 'Add to Board', title: 'Add to current board' });
     toBoard.onclick = e => { e.stopPropagation(); addScratchToBoard(i); };
     const del = el('button', { textContent: '×', title: 'Remove' });
     del.onclick = e => { e.stopPropagation(); cfg.scratchpad.splice(i, 1); save(); renderScratch(); };
-    row.append(toBoard, del);
+    row.append(edit, toBoard, del);
     row.addEventListener('click', e => {
       if (e.target.closest('button')) return;
       const url = safeUrl(s.url);
@@ -1242,6 +1244,20 @@ function renderScratch() {
     });
     list.append(row);
   });
+}
+function editScratchEntry(i) {
+  const s = cfg.scratchpad[i];
+  const n = prompt('Name', s.name || '');
+  if (n === null) return;
+  let u = prompt('URL', s.url || '');
+  if (u === null) return;
+  u = u.trim();
+  if (!u) { toast('URL cannot be empty'); return; }
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'http://' + u;
+  if (!isHttpUrl(u)) { toast('Only http:// and https:// links are allowed'); return; }
+  s.name = n.trim();
+  s.url = safeUrl(u);
+  save(); renderScratch();
 }
 function addScratchToBoard(i) {
   const s = cfg.scratchpad[i];
@@ -1262,6 +1278,29 @@ $('#scratchAddForm').addEventListener('submit', e => {
   cfg.scratchpad.push({ id: uid(), name: f.name.value.trim(), url: safeUrl(url), icon: '' });
   f.reset();
   save(); renderScratch();
+});
+/* Ctrl/Cmd+V on the board (not in a text field or open dialog) bulk-adds pasted
+   addresses to the scratchpad, one per line. */
+document.addEventListener('paste', e => {
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
+  if (document.querySelector('dialog[open]')) return;
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  if (!text || !text.trim()) return;
+  e.preventDefault();
+  let added = 0;
+  text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+    let url = line;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
+    if (!isHttpUrl(url)) return;
+    url = safeUrl(url);
+    let name = url;
+    try { name = new URL(url).hostname; } catch (err) {}
+    cfg.scratchpad.push({ id: uid(), name, url, icon: '' });
+    added++;
+  });
+  if (added) { save(); renderScratch(); toast(added + (added > 1 ? ' links' : ' link') + ' added to Scratchpad'); }
+  else toast('No valid links found to paste');
 });
 
 /* ---------- tile dialog ---------- */

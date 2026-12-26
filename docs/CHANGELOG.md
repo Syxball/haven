@@ -1,3 +1,8 @@
+## 1.5.0 (2026-12-26)
+
+- Scratchpad: each row now has an "Edit" button to change its name/URL in place (issue #33)
+- Scratchpad: Ctrl/Cmd+V anywhere on the board (not while a text field or dialog has focus) bulk-adds every pasted line as a scratchpad entry; invalid (non-http/https) lines are skipped and the rest are still added (issue #32)
+
 ## 1.4.0 (2026-12-26)
 
 - "Move to…" on a tile's right-click menu moves it to a chosen tab and, within it, a group or standalone — works across tabs, not just within the current one (issue #28). "Move to tab…" on a group's menu moves the whole group, with its tiles, to another tab (shown only when there's more than one tab)
