@@ -181,6 +181,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   <div class="bar" style="margin-top:8px"><button type="button" id="restoreBtn">Restore</button></div>
   <hr style="border:0;border-top:1px solid var(--panel2);margin:16px 0">
   <div class="bar"><button type="button" id="resetBtn" class="danger">Reset to defaults</button></div>
+  <div id="appVersion" style="color:var(--muted);font-size:.8rem;text-align:center;margin-top:16px"></div>
   <div class="row"><button class="primary" value="ok">Done</button></div>
   <input type="file" id="file" accept="application/json,.json" hidden>
 </form></dialog>
@@ -208,6 +209,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 <div id="toast"></div>
 
 <script>
+const APP_VERSION = '1.4.1';
 const KEY = 'startpage.config.v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const DEFAULT = () => {
@@ -411,6 +413,7 @@ knownIconSel.onchange = () => {
   if (knownIconSel.value) $('#tileForm').icon.value = knownIconSel.value;
   knownIconSel.value = '';
 };
+$('#appVersion').textContent = 'haven v' + APP_VERSION;
 function applyTileType(type) {
   const isCopy = type === 'copy';
   $('#urlLabel').hidden = isCopy; $('#tileForm').url.hidden = isCopy;

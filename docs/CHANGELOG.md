@@ -1,3 +1,7 @@
+## 1.4.1 (2026-12-26)
+
+- Settings now shows the project name and current version ("haven v1.4.1") at the bottom, above the Done button
+
 ## 1.4.0 (2026-12-26)
 
 - Remove "Reset layout" entirely (issue #41) — it was the last button left in the old bottom-of-board bar, with no replacement elsewhere; the board's free-layout positions can still be moved by hand while unlocked
