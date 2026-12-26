@@ -1,34 +1,15 @@
-## 1.7.0 (2026-12-26)
-
-- Press "/" from anywhere on the board to jump focus to the search bar (issue #11, partial — just the search shortcut for now). A small "/" hint shows on the right of the search box when it's empty and unfocused, and disappears once you click in or type
-
-## 1.6.1 (2026-12-26)
-
-- Fix: tiles in a group could end up visibly different shapes after resizing — a tile's own name wrapping to 2 lines made it taller than shorter-named neighbors, and CSS Grid's default row-stretch then puffed the shorter ones out further to match. Names now clamp to a fixed 2-line height (ellipsis if longer) and the grid no longer stretches tiles to their row's tallest neighbor, so every tile is the same size regardless of name length or what else is in its row
-
-## 1.6.0 (2026-12-26)
-
-- Snippets button now has a count badge, matching Scratchpad's
-- Settings: two new checkboxes to show/hide the Scratchpad and Snippets header count badges independently, both on by default (issue #40)
-
-## 1.5.1 (2026-12-26)
-
-- Known-app icon picker: optgroups (Companies & brands, Languages, Self-hosted apps, Technology) and the apps within each now list alphabetically, case-insensitive (issue #25)
-- Fix: importing a single exported tab (the "exportType: tab" JSON) was silently dropping its to-do cards — they're now carried over like tiles and groups are
-
-## 1.5.0 (2026-12-26)
-
-- Scratchpad: each row now has an "Edit" button to change its name/URL in place (issue #33)
-- Scratchpad: Ctrl/Cmd+V anywhere on the board (not while a text field or dialog has focus) bulk-adds every pasted line as a scratchpad entry; invalid (non-http/https) lines are skipped and the rest are still added (issue #32)
-
 ## 1.4.0 (2026-12-26)
 
-- "Move to…" on a tile's right-click menu moves it to a chosen tab and, within it, a group or standalone — works across tabs, not just within the current one (issue #28). "Move to tab…" on a group's menu moves the whole group, with its tiles, to another tab (shown only when there's more than one tab)
-- This closes out issue #28 — right-click coverage for groups, tabs and the empty board had already shipped earlier; this was the one remaining piece
-
-## 1.3.3 (2026-12-26)
-
 - Remove "Reset layout" entirely (issue #41) — it was the last button left in the old bottom-of-board bar, with no replacement elsewhere; the board's free-layout positions can still be moved by hand while unlocked
+- "Move to…" on a tile's right-click menu moves it to a chosen tab and, within it, a group or standalone — works across tabs, not just within the current one (issue #28). "Move to tab…" on a group's menu moves the whole group, with its tiles, to another tab (shown only when there's more than one tab). This closes out issue #28 — right-click coverage for groups, tabs and the empty board had already shipped earlier; this was the one remaining piece
+- Scratchpad: each row now has an "Edit" button to change its name/URL in place (issue #33)
+- Scratchpad: Ctrl/Cmd+V anywhere on the board (not while a text field or dialog has focus) bulk-adds every pasted line as a scratchpad entry; invalid (non-http/https) lines are skipped and the rest are still added (issue #32)
+- Known-app icon picker: optgroups (Companies & brands, Languages, Self-hosted apps, Technology) and the apps within each now list alphabetically, case-insensitive (issue #25)
+- Fix: importing a single exported tab (the "exportType: tab" JSON) was silently dropping its to-do cards — they're now carried over like tiles and groups are
+- Snippets button now has a count badge, matching Scratchpad's
+- Settings: two new checkboxes to show/hide the Scratchpad and Snippets header count badges independently, both on by default (issue #40)
+- Fix: tiles in a group could end up visibly different shapes after resizing — a tile's own name wrapping to 2 lines made it taller than shorter-named neighbors, and CSS Grid's default row-stretch then puffed the shorter ones out further to match. Names now clamp to a fixed 2-line height (ellipsis if longer) and the grid no longer stretches tiles to their row's tallest neighbor, so every tile is the same size regardless of name length or what else is in its row
+- Press "/" from anywhere on the board to jump focus to the search bar (issue #11, partial — just the search shortcut for now). A small "/" hint shows on the right of the search box when it's empty and unfocused, and disappears once you click in or type
 
 ## 1.3.2 (2026-12-25)
 
