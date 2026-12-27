@@ -159,7 +159,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
     <option value="https://search.brave.com/search?q=">Brave</option>
   </select>
   <label>Search shortcuts — type the keyword first (e.g. "imdb inception") to jump straight there instead of your default search engine</label>
-  <div id="shortcutList"></div>
+  <select id="shortcutSelect"></select>
+  <div id="shortcutDetail" class="shortcut-row" style="margin-top:6px"></div>
   <div class="row" style="margin-top:4px;margin-bottom:12px;gap:8px;justify-content:flex-start;flex-wrap:wrap">
     <input id="shortcutKeyword" placeholder="Keyword (e.g. imdb)" style="flex:1;min-width:100px">
     <input id="shortcutUrl" placeholder="URL prefix (e.g. https://www.imdb.com/find/?q=)" style="flex:2;min-width:220px">
@@ -1207,22 +1208,34 @@ function renderSnippets() {
 
 /* ---------- search shortcuts ---------- */
 function renderShortcuts() {
-  const list = $('#shortcutList');
-  list.replaceChildren();
-  if (!cfg.searchShortcuts.length) { list.append(el('div', { id: 'scratchEmpty', textContent: 'No shortcuts yet.' })); return; }
-  cfg.searchShortcuts.forEach(s => {
-    const row = el('div', { className: 'shortcut-row' });
-    row.append(el('div', { className: 'info' },
-      el('div', { className: 'kw', textContent: s.keyword }),
-      el('div', { className: 'u', textContent: s.url })
-    ));
-    const edit = el('button', { textContent: 'Edit' });
-    edit.onclick = () => editShortcut(s);
-    const del = el('button', { textContent: '×', title: 'Delete' });
-    del.onclick = () => { cfg.searchShortcuts = cfg.searchShortcuts.filter(x => x.id !== s.id); save(); renderShortcuts(); };
-    row.append(edit, del);
-    list.append(row);
-  });
+  const sel = $('#shortcutSelect');
+  const prev = sel.value;
+  sel.replaceChildren();
+  if (!cfg.searchShortcuts.length) {
+    sel.append(el('option', { value: '', textContent: 'No shortcuts yet' }));
+    sel.disabled = true;
+  } else {
+    sel.disabled = false;
+    cfg.searchShortcuts.forEach(s => sel.append(el('option', { value: s.id, textContent: s.keyword })));
+    if (cfg.searchShortcuts.some(s => s.id === prev)) sel.value = prev;
+  }
+  renderShortcutDetail();
+}
+function renderShortcutDetail() {
+  const box = $('#shortcutDetail');
+  box.replaceChildren();
+  const s = cfg.searchShortcuts.find(x => x.id === $('#shortcutSelect').value);
+  if (!s) { box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  box.append(el('div', { className: 'info' },
+    el('div', { className: 'kw', textContent: s.keyword }),
+    el('div', { className: 'u', textContent: s.url })
+  ));
+  const edit = el('button', { textContent: 'Edit' });
+  edit.onclick = () => editShortcut(s);
+  const del = el('button', { textContent: '×', title: 'Delete' });
+  del.onclick = () => { cfg.searchShortcuts = cfg.searchShortcuts.filter(x => x.id !== s.id); save(); renderShortcuts(); };
+  box.append(edit, del);
 }
 function normalizeShortcutUrl(raw) {
   let url = raw.trim();
@@ -1237,9 +1250,12 @@ function addShortcut() {
   if (cfg.searchShortcuts.some(s => s.keyword.toLowerCase() === kw)) { toast('That keyword already exists'); return; }
   const url = normalizeShortcutUrl($('#shortcutUrl').value);
   if (!url) return;
-  cfg.searchShortcuts.push({ id: uid(), keyword: kw, url });
+  const added = { id: uid(), keyword: kw, url };
+  cfg.searchShortcuts.push(added);
   $('#shortcutKeyword').value = ''; $('#shortcutUrl').value = '';
   save(); renderShortcuts();
+  $('#shortcutSelect').value = added.id;
+  renderShortcutDetail();
 }
 function editShortcut(s) {
   const nk = prompt('Keyword', s.keyword);
@@ -1510,6 +1526,7 @@ $('#setBtn').onclick = () => {
   $('#setDlg').showModal();
 };
 $('#shortcutAddBtn').onclick = addShortcut;
+$('#shortcutSelect').onchange = renderShortcutDetail;
 $('#setForm').addEventListener('input', e => {
   if (e.target.name !== 'iconSize') return;
   $('#icoVal').textContent = e.target.value;

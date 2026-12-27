@@ -1,6 +1,7 @@
 ## 1.3.0 (2026-12-27)
 
 - Search bar: keyword-triggered search shortcuts (issue #21). Type a shortcut's keyword as the first word (e.g. "imdb inception") to jump straight to that site instead of the default search engine; a "Going to <keyword>" hint appears under the search box as soon as the keyword matches, and disappears otherwise. Typing the keyword alone (no query after it) goes to that site's base search page. Shortcuts are editable from Settings — add/edit/delete a keyword + URL prefix pair; seeded with `imdb` and `wiki` as examples. Scoped down from the issue's original ticket-ID-regex design to simple first-word keyword matching, per what was actually asked for
+- Settings: search shortcuts are now managed through a picker dropdown (pick a keyword, then Edit/Delete just that one) instead of an always-expanded list of rows, to keep the Settings dialog tidier as more shortcuts are added
 
 ## 1.2.1 (2026-12-26)
 
