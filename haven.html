@@ -23,6 +23,8 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16
 #search input:focus{outline:2px solid var(--accent)}
 #searchHint{position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:1px 7px;border-radius:5px;background:var(--panel2);color:var(--muted);font-size:.75rem;font-family:inherit;pointer-events:none}
 #search input:focus ~ #searchHint,#search input:not(:placeholder-shown) ~ #searchHint{display:none}
+#searchMatch{display:none;position:absolute;left:16px;top:100%;margin-top:4px;font-size:.75rem;color:var(--accent)}
+#searchMatch.on{display:block}
 .bar{display:flex;gap:8px;flex-wrap:wrap;justify-self:end}
 button{font:inherit;color:var(--text);background:var(--panel2);border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
 button:hover{filter:brightness(1.15)}
@@ -69,6 +71,11 @@ body.unlocked .tile{cursor:grab;outline:1px dashed var(--muted)}
 .snip-row .ti{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snip-row .tx{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snip-row button{padding:3px 8px;font-size:.75rem;flex:0 0 auto}
+.shortcut-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);margin-bottom:6px}
+.shortcut-row .info{flex:1;min-width:0}
+.shortcut-row .kw{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shortcut-row .u{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shortcut-row button{padding:3px 8px;font-size:.75rem;flex:0 0 auto}
 dialog{border:0;border-radius:var(--r);background:var(--panel);color:var(--text);padding:22px;width:min(420px,92vw)}
 dialog::backdrop{background:#0008}
 dialog label{display:block;margin:10px 0 4px;color:var(--muted);font-size:.85rem}
@@ -101,7 +108,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 <body>
 <header>
   <nav id="tabbar"></nav>
-  <form id="search"><input id="q" placeholder="Search..." autocomplete="off" autofocus><kbd id="searchHint" title="Press / to search">/</kbd></form>
+  <form id="search"><input id="q" placeholder="Search..." autocomplete="off" autofocus><kbd id="searchHint" title="Press / to search">/</kbd><div id="searchMatch"></div></form>
   <div class="bar">
     <button id="backupBtn" class="primary" hidden>Backup due</button>
     <button id="resumeBtn" class="primary" hidden>Resume autosave</button>
@@ -151,6 +158,13 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
     <option value="https://www.bing.com/search?q=">Bing</option>
     <option value="https://search.brave.com/search?q=">Brave</option>
   </select>
+  <label>Search shortcuts — type the keyword first (e.g. "imdb inception") to jump straight there instead of your default search engine</label>
+  <div id="shortcutList"></div>
+  <div class="row" style="margin-top:4px;margin-bottom:12px;gap:8px;justify-content:flex-start;flex-wrap:wrap">
+    <input id="shortcutKeyword" placeholder="Keyword (e.g. imdb)" style="flex:1;min-width:100px">
+    <input id="shortcutUrl" placeholder="URL prefix (e.g. https://www.imdb.com/find/?q=)" style="flex:2;min-width:220px">
+    <button type="button" id="shortcutAddBtn" class="primary">Add</button>
+  </div>
   <label>Theme</label>
   <select name="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="mocha">Catppuccin Mocha</option></select>
   <label>Icon size: <span id="icoVal"></span>px</label>
@@ -236,6 +250,10 @@ const DEFAULT = () => {
     todoHideMin: 10, todoDeleteDays: 30,
     scratchpad: [],
     snippets: [],
+    searchShortcuts: [
+      { id: uid(), keyword: 'imdb', url: 'https://www.imdb.com/find/?q=' },
+      { id: uid(), keyword: 'wiki', url: 'https://en.wikipedia.org/w/index.php?search=' },
+    ],
     activeTab: home.id,
     tabs: [home]
   };
@@ -251,6 +269,7 @@ function migrateConfig(data) {
   }
   data.tabs.forEach(t => { if (!Array.isArray(t.tiles)) t.tiles = []; if (!Array.isArray(t.todos)) t.todos = []; });
   if (!Array.isArray(data.snippets)) data.snippets = [];
+  if (!Array.isArray(data.searchShortcuts)) delete data.searchShortcuts;
   return data;
 }
 
@@ -461,12 +480,31 @@ function snapshot() {
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
 
 /* ---------- search ---------- */
+/* First word matched against a search shortcut's keyword (case-insensitive); the rest is its query. */
+function splitShortcut(q) {
+  const sp = q.indexOf(' ');
+  const firstWord = (sp === -1 ? q : q.slice(0, sp)).toLowerCase();
+  const rest = sp === -1 ? '' : q.slice(sp + 1).trim();
+  return { shortcut: cfg.searchShortcuts.find(s => s.keyword.toLowerCase() === firstWord), rest };
+}
+$('#q').addEventListener('input', () => {
+  const { shortcut } = splitShortcut($('#q').value.trim());
+  const m = $('#searchMatch');
+  if (shortcut) { m.textContent = 'Going to ' + shortcut.keyword; m.classList.add('on'); }
+  else { m.textContent = ''; m.classList.remove('on'); }
+});
 $('#search').addEventListener('submit', e => {
   e.preventDefault();
   const q = $('#q').value.trim();
   if (!q) return;
-  const isUrl = /^(https?:\/\/|[\w-]+(\.[\w-]+)+(:\d+)?(\/|$))/.test(q);
-  const url = safeUrl(isUrl ? (/^https?:/.test(q) ? q : 'http://' + q) : cfg.engine + encodeURIComponent(q));
+  const { shortcut, rest } = splitShortcut(q);
+  let url;
+  if (shortcut) {
+    url = safeUrl(shortcut.url + encodeURIComponent(rest));
+  } else {
+    const isUrl = /^(https?:\/\/|[\w-]+(\.[\w-]+)+(:\d+)?(\/|$))/.test(q);
+    url = safeUrl(isUrl ? (/^https?:/.test(q) ? q : 'http://' + q) : cfg.engine + encodeURIComponent(q));
+  }
   if (cfg.searchNewtab) window.open(url, '_blank', 'noopener'); else location.href = url;
 });
 
@@ -1167,6 +1205,56 @@ function renderSnippets() {
   });
 }
 
+/* ---------- search shortcuts ---------- */
+function renderShortcuts() {
+  const list = $('#shortcutList');
+  list.replaceChildren();
+  if (!cfg.searchShortcuts.length) { list.append(el('div', { id: 'scratchEmpty', textContent: 'No shortcuts yet.' })); return; }
+  cfg.searchShortcuts.forEach(s => {
+    const row = el('div', { className: 'shortcut-row' });
+    row.append(el('div', { className: 'info' },
+      el('div', { className: 'kw', textContent: s.keyword }),
+      el('div', { className: 'u', textContent: s.url })
+    ));
+    const edit = el('button', { textContent: 'Edit' });
+    edit.onclick = () => editShortcut(s);
+    const del = el('button', { textContent: '×', title: 'Delete' });
+    del.onclick = () => { cfg.searchShortcuts = cfg.searchShortcuts.filter(x => x.id !== s.id); save(); renderShortcuts(); };
+    row.append(edit, del);
+    list.append(row);
+  });
+}
+function normalizeShortcutUrl(raw) {
+  let url = raw.trim();
+  if (!url) return null;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'http://' + url;
+  if (!isHttpUrl(url)) { toast('Only http:// and https:// URLs are allowed'); return null; }
+  return url;
+}
+function addShortcut() {
+  const kw = $('#shortcutKeyword').value.trim().toLowerCase();
+  if (!kw || /\s/.test(kw)) { toast('Keyword must be a single word'); return; }
+  if (cfg.searchShortcuts.some(s => s.keyword.toLowerCase() === kw)) { toast('That keyword already exists'); return; }
+  const url = normalizeShortcutUrl($('#shortcutUrl').value);
+  if (!url) return;
+  cfg.searchShortcuts.push({ id: uid(), keyword: kw, url });
+  $('#shortcutKeyword').value = ''; $('#shortcutUrl').value = '';
+  save(); renderShortcuts();
+}
+function editShortcut(s) {
+  const nk = prompt('Keyword', s.keyword);
+  if (nk === null) return;
+  const kw = nk.trim().toLowerCase();
+  if (!kw || /\s/.test(kw)) { toast('Keyword must be a single word'); return; }
+  if (cfg.searchShortcuts.some(x => x.id !== s.id && x.keyword.toLowerCase() === kw)) { toast('That keyword already exists'); return; }
+  const nu = prompt('URL prefix', s.url);
+  if (nu === null) return;
+  const url = normalizeShortcutUrl(nu);
+  if (!url) return;
+  s.keyword = kw; s.url = url;
+  save(); renderShortcuts();
+}
+
 /* ---------- tabs ---------- */
 let tabDragged = null;
 function cloneTab(tab) {
@@ -1418,9 +1506,10 @@ $('#setBtn').onclick = () => {
   f.newtab.checked = !!cfg.newtab; f.searchNewtab.checked = !!cfg.searchNewtab; f.scratchKeep.checked = !!cfg.scratchKeep; f.autoFavicon.checked = !!cfg.autoFavicon; f.backupDays.value = cfg.backupDays; f.iconSize.value = cfg.iconSize; $('#icoVal').textContent = cfg.iconSize;
   f.showScratchBadge.checked = !!cfg.showScratchBadge; f.showSnippetBadge.checked = !!cfg.showSnippetBadge;
   f.todoHideMin.value = cfg.todoHideMin; f.todoDeleteDays.value = cfg.todoDeleteDays;
-  lastExpText(); fillBackups(); linkInfo();
+  lastExpText(); fillBackups(); linkInfo(); renderShortcuts();
   $('#setDlg').showModal();
 };
+$('#shortcutAddBtn').onclick = addShortcut;
 $('#setForm').addEventListener('input', e => {
   if (e.target.name !== 'iconSize') return;
   $('#icoVal').textContent = e.target.value;
@@ -1485,6 +1574,8 @@ $('#file').onchange = async e => {
     if (!data.tabs.length) data.tabs.push({ id: uid(), name: 'Home', freeLayout: false, categories: [], tiles: [], todos: [] });
     if (!data.tabs.some(t => t.id === data.activeTab)) data.activeTab = data.tabs[0].id;
     data.scratchpad = (data.scratchpad || []).map(s => ({ id: s.id || uid(), name: s.name || '', url: safeUrl(s.url || '#'), icon: s.icon || '' }));
+    data.searchShortcuts = (data.searchShortcuts || []).filter(s => s && s.keyword && isHttpUrl(s.url))
+      .map(s => ({ id: s.id || uid(), keyword: String(s.keyword).trim().toLowerCase(), url: safeUrl(s.url) }));
     if (!isHttpUrl(data.engine)) delete data.engine; else data.engine = safeUrl(data.engine);
     data.autoFavicon = !!data.autoFavicon;
     data.todoHideMin = Math.max(0, parseInt(data.todoHideMin, 10) || 0);

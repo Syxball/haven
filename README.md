@@ -12,7 +12,7 @@ A local, self-contained startup page / dashboard in the spirit of Homarr: a sing
 - Snippets shelf: saved copy-text snippets, pinnable to the board as a linked copy tile that stays in sync with the shelf
 - Right-click "Move to…" moves a tile (or a whole group, with its tiles) to another tab, not just within the current one
 - Scratchpad: editable entries, plus Ctrl/Cmd+V on the board to bulk-add pasted links (one per line) in one go
-- Search bar with a choice of search engine; known-app/brand/tech/language icon picker for tiles; press "/" from anywhere to focus it
+- Search bar with a choice of search engine; known-app/brand/tech/language icon picker for tiles; press "/" from anywhere to focus it; editable keyword shortcuts (e.g. "imdb inception") to jump straight to a site instead
 - Themes: Dark, Light, Catppuccin Mocha
 - Settings stored in the browser and exportable/importable as JSON
 - Safety nets: 30 rolling automatic backups, backup reminder every N days, optional autosave file (Chromium browsers only)
@@ -41,5 +41,6 @@ Open `haven.html` in a browser (and set it as your homepage if you like). Your t
 | 1.0.0 | 2026-12-21 | Stephen | Version bumped to 1.0.0 as part of renaming the project (and its GitHub repo) from html-startup-page to Haven; no functional changes |
 | 1.1.0 | 2026-12-25 | Stephen | Automatic favicon lookup off by default; security hardening (CSP, credential stripping, import size/icon checks); replace Edit button with a lock icon that gates structural changes only; right-click menus for tiles/groups/tabs/canvas; new to-do cards and Snippets shelf board items |
 | 1.2.0 | 2026-12-26 | Stephen | Right-click "Move to…"/"Move to tab…" across tabs; Scratchpad gets inline editing and Ctrl/Cmd+V bulk-add; Known-app picker sorts alphabetically; Snippets gets a count badge with Settings toggles for both badges; "/" focuses the search bar; fixes for inconsistent tile shapes and a to-do-dropping tab import bug |
+| 1.3.0 | 2026-12-27 | Stephen | Search bar: editable keyword-triggered shortcuts (e.g. "imdb inception") that jump straight to a site instead of the default search engine, with a live "Going to…" hint |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._
