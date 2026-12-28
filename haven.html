@@ -129,6 +129,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   <label>Group</label><select name="group"></select>
   <label>Icon (emoji, image URL, or blank for favicon)</label><input name="icon">
   <label>Known app (optional, fills Icon above)</label><select name="knownIcon"><option value="">— pick an app —</option></select>
+  <label>Notes (optional, shown on hover)</label><textarea name="notes" rows="2" placeholder="Admin login, device model, last serviced…"></textarea>
   <div class="row"><button value="cancel" type="button" data-close>Cancel</button><button class="primary" value="ok">Save</button></div>
 </form></dialog>
 
@@ -288,10 +289,10 @@ function diffFlatten(c) {
   const tabs = new Map(), groups = new Map(), tiles = new Map();
   (c.tabs || []).forEach(tab => {
     tabs.set(tab.id, tab.name || 'Tab');
-    (tab.tiles || []).forEach(t => tiles.set(t.id, { name: t.name || 'Untitled', val: t.type === 'copy' ? t.text : t.url, icon: t.icon || '', loc: tab.name || 'Tab' }));
+    (tab.tiles || []).forEach(t => tiles.set(t.id, { name: t.name || 'Untitled', val: t.type === 'copy' ? t.text : t.url, icon: t.icon || '', notes: t.notes || '', loc: tab.name || 'Tab' }));
     (tab.categories || []).forEach(g => {
       groups.set(g.id, { name: g.name || 'Group', loc: tab.name || 'Tab' });
-      (g.tiles || []).forEach(t => tiles.set(t.id, { name: t.name || 'Untitled', val: t.type === 'copy' ? t.text : t.url, icon: t.icon || '', loc: (tab.name || 'Tab') + ' \u203a ' + (g.name || 'Group') }));
+      (g.tiles || []).forEach(t => tiles.set(t.id, { name: t.name || 'Untitled', val: t.type === 'copy' ? t.text : t.url, icon: t.icon || '', notes: t.notes || '', loc: (tab.name || 'Tab') + ' \u203a ' + (g.name || 'Group') }));
     });
   });
   return { tabs, groups, tiles };
@@ -318,7 +319,7 @@ function diffSummaryLines(oldCfg, newCfg) {
   const lines = [];
   let s = diffCount(a.tabs, b.tabs, []); if (s) lines.push('Tabs: ' + s);
   s = diffCount(a.groups, b.groups, ['name']); if (s) lines.push('Groups: ' + s);
-  s = diffCount(a.tiles, b.tiles, ['name', 'val', 'icon']); if (s) lines.push('Tiles: ' + s);
+  s = diffCount(a.tiles, b.tiles, ['name', 'val', 'icon', 'notes']); if (s) lines.push('Tiles: ' + s);
   return lines;
 }
 /* Shows a diff summary before an import/restore commits. Resolves true only if the
@@ -639,6 +640,7 @@ function tileNode(cat, t) {
   a.draggable = unlocked;
   if (!isCopy && cfg.newtab) { a.target = '_blank'; a.rel = 'noopener'; }
   a.dataset.id = t.id;
+  if (t.notes) a.title = t.notes;
   a.append(iconNode(t), el('div', { className: 'name', textContent: t.name }));
   a.addEventListener('click', e => {
     if (unlocked) { e.preventDefault(); openTile(cat, t); return; }
@@ -1515,6 +1517,7 @@ function openTile(cat, t) {
   f.text.value = t ? resolveCopyText(t) : '';
   $('#textLabel').textContent = (t && t.snippetId) ? 'Text to copy (linked snippet — editing updates it everywhere it’s pinned)' : 'Text to copy';
   f.icon.value = t ? t.icon : '';
+  f.notes.value = t ? (t.notes || '') : '';
   f.knownIcon.value = '';
   const tab = activeTab();
   f.group.replaceChildren(
@@ -1545,9 +1548,11 @@ function openTile(cat, t) {
       if (!isHttpUrl(url)) { toast('Only http:// and https:// links are allowed'); return; }
       data = { name: f.name.value.trim(), type: 'link', url: safeUrl(url), icon: f.icon.value.trim() };
     }
+    const notes = f.notes.value.trim();
+    if (notes) data.notes = notes;
     const dest = containerFor(f.group.value) || tab;
     if (t) {
-      delete t.url; delete t.text;
+      delete t.url; delete t.text; delete t.notes;
       if (type === 'link') delete t.snippetId;
       Object.assign(t, data);
       const from = findTileContainer(t.id);
@@ -1636,9 +1641,12 @@ $('#file').onchange = async e => {
       if (t && t.type === 'copy') {
         const nt = { id: t.id || uid(), name: t.name || 'Untitled', type: 'copy', text: String(t.text || ''), icon: t.icon || '' };
         if (t.snippetId && snipIdMap.has(t.snippetId)) nt.snippetId = snipIdMap.get(t.snippetId);
+        if (t.notes) nt.notes = String(t.notes);
         return nt;
       }
-      return { id: t.id || uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' };
+      const nt = { id: t.id || uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' };
+      if (t.notes) nt.notes = String(t.notes);
+      return nt;
     };
     const normTodo = c => ({
       id: c.id || uid(), name: c.name || 'Card',
@@ -1814,6 +1822,7 @@ function importNormTile(t) {
   const nt = (t && t.type === 'copy')
     ? { id: uid(), name: t.name || 'Untitled', type: 'copy', text: String(t.text || ''), icon: t.icon || '' }
     : { id: uid(), name: t.name || 'Untitled', url: safeUrl(t.url || '#'), icon: t.icon || '' };
+  if (t.notes) nt.notes = String(t.notes);
   if (t.x != null) nt.x = t.x;
   if (t.y != null) nt.y = t.y;
   return nt;
