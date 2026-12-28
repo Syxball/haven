@@ -149,6 +149,14 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
   <div class="row"><button value="cancel" type="button" data-close>Cancel</button><button class="primary" value="ok">Move</button></div>
 </form></dialog>
 
+<dialog id="diffDlg"><form method="dialog" id="diffForm">
+  <h3>Review changes</h3>
+  <p id="diffMsg"></p>
+  <ul id="diffList" style="margin:0 0 12px;padding-left:20px"></ul>
+  <p id="diffNote" style="color:var(--muted);font-size:.85rem"></p>
+  <div class="row"><button value="cancel" type="button" data-close>Cancel</button><button class="primary" value="ok" id="diffOkBtn">Proceed</button></div>
+</form></dialog>
+
 <dialog id="setDlg"><form method="dialog" id="setForm">
   <h3>Settings</h3>
   <label>Search engine</label>
@@ -272,6 +280,61 @@ function migrateConfig(data) {
   if (!Array.isArray(data.snippets)) data.snippets = [];
   if (!Array.isArray(data.searchShortcuts)) delete data.searchShortcuts;
   return data;
+}
+
+/* Flattens a config's tabs/groups/tiles into id-keyed maps so two configs can be
+   compared by id rather than by position — used to preview an import or restore. */
+function diffFlatten(c) {
+  const tabs = new Map(), groups = new Map(), tiles = new Map();
+  (c.tabs || []).forEach(tab => {
+    tabs.set(tab.id, tab.name || 'Tab');
+    (tab.tiles || []).forEach(t => tiles.set(t.id, { name: t.name || 'Untitled', val: t.type === 'copy' ? t.text : t.url, icon: t.icon || '', loc: tab.name || 'Tab' }));
+    (tab.categories || []).forEach(g => {
+      groups.set(g.id, { name: g.name || 'Group', loc: tab.name || 'Tab' });
+      (g.tiles || []).forEach(t => tiles.set(t.id, { name: t.name || 'Untitled', val: t.type === 'copy' ? t.text : t.url, icon: t.icon || '', loc: (tab.name || 'Tab') + ' \u203a ' + (g.name || 'Group') }));
+    });
+  });
+  return { tabs, groups, tiles };
+}
+function diffCount(before, after, sigKeys) {
+  let added = 0, removed = 0, changed = 0, moved = 0;
+  after.forEach((v, id) => { if (!before.has(id)) added++; });
+  before.forEach((v, id) => {
+    if (!after.has(id)) { removed++; return; }
+    const v2 = after.get(id);
+    if (typeof v === 'string') { if (v !== v2) changed++; return; }
+    if (sigKeys.some(k => v[k] !== v2[k])) changed++;
+    else if (v.loc !== v2.loc) moved++;
+  });
+  const bits = [];
+  if (added) bits.push(added + ' added');
+  if (removed) bits.push(removed + ' removed');
+  if (changed) bits.push(changed + ' changed');
+  if (moved) bits.push(moved + ' moved');
+  return bits.join(', ');
+}
+function diffSummaryLines(oldCfg, newCfg) {
+  const a = diffFlatten(oldCfg), b = diffFlatten(newCfg);
+  const lines = [];
+  let s = diffCount(a.tabs, b.tabs, []); if (s) lines.push('Tabs: ' + s);
+  s = diffCount(a.groups, b.groups, ['name']); if (s) lines.push('Groups: ' + s);
+  s = diffCount(a.tiles, b.tiles, ['name', 'val', 'icon']); if (s) lines.push('Tiles: ' + s);
+  return lines;
+}
+/* Shows a diff summary before an import/restore commits. Resolves true only if the
+   user clicks Proceed; Cancel, Escape or the backdrop all resolve false via data-close. */
+function confirmDiff(oldCfg, newCfg, okLabel, note) {
+  const lines = diffSummaryLines(oldCfg, newCfg);
+  return new Promise(resolve => {
+    const dlg = $('#diffDlg');
+    $('#diffMsg').textContent = lines.length ? 'This would change:' : 'No differences from the current setup.';
+    $('#diffList').replaceChildren(...lines.map(l => el('li', { textContent: l })));
+    $('#diffNote').textContent = note || '';
+    $('#diffOkBtn').textContent = okLabel;
+    dlg.returnValue = '';
+    dlg.onclose = () => resolve(dlg.returnValue === 'ok');
+    dlg.showModal();
+  });
 }
 
 let cfg = load();
@@ -1597,8 +1660,12 @@ $('#file').onchange = async e => {
     data.autoFavicon = !!data.autoFavicon;
     data.todoHideMin = Math.max(0, parseInt(data.todoHideMin, 10) || 0);
     data.todoDeleteDays = Math.max(0, parseInt(data.todoDeleteDays, 10) || 0);
-    cfg = Object.assign(DEFAULT(), data); delete cfg.status;
-    save(); render(); toast('Imported');
+    if (await confirmDiff(cfg, data, 'Import')) {
+      cfg = Object.assign(DEFAULT(), data); delete cfg.status;
+      save(); render(); toast('Imported');
+    } else {
+      toast('Import cancelled');
+    }
   } catch (err) { toast('Invalid JSON config'); }
   e.target.value = '';
 };
@@ -1673,10 +1740,12 @@ function fillBackups() {
   });
   if (!list.length) sel.append(el('option', { textContent: 'No backups yet' }));
 }
-$('#restoreBtn').onclick = () => {
+$('#restoreBtn').onclick = async () => {
   const b = getBackups()[$('#bkSel').value];
-  if (!b || !confirm('Restore this backup? Your current state stays in the backup list.')) return;
-  cfg = Object.assign(DEFAULT(), migrateConfig(b.cfg));
+  if (!b) return;
+  const incoming = migrateConfig(b.cfg);
+  if (!(await confirmDiff(cfg, incoming, 'Restore', 'Your current state stays in the backup list.'))) return;
+  cfg = Object.assign(DEFAULT(), incoming);
   save(); render(); fillBackups(); toast('Restored');
 };
 
