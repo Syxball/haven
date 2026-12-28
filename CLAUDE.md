@@ -19,7 +19,7 @@ haven/
 - Run: open `haven.html` in a browser. No install, no server.
 - Keep it dependency-free: no CDN scripts, fonts or network calls.
 - Testing is manual (see `docs/RELEASE-CHECKLIST.md`). There is no automated suite, so Section 3 of the checklist is marked N/A.
-- Bump the version in `README.md` (version history table) and `docs/CHANGELOG.md` together whenever changes are committed.
+- Bump the version in `README.md` (version history table), `docs/CHANGELOG.md`, **and** the `APP_VERSION` constant near the top of `haven.html`'s script (shown in Settings as "haven vX.Y.Z") together whenever changes are committed. `APP_VERSION` has fallen out of sync with README/CHANGELOG before (missed for v1.3.0 and initially for v1.4.0) — check it every time, don't assume it was bumped already.
 
 ## Personal data stays out of the repo
 
