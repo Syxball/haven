@@ -29,6 +29,10 @@ A local, self-contained startup page / dashboard in the spirit of Homarr: a sing
 
 Open features, bugs and improvements are tracked as [GitHub Issues](https://github.com/Syxball/haven/issues), not a TODO.md.
 
+## Contributing
+
+This is a personal project and pull requests aren't accepted — they're closed automatically. Feel free to fork it and go your own direction; issues and ideas are still welcome.
+
 ## Running
 
 Open `haven.html` in a browser (and set it as your homepage if you like). Your tiles and settings are saved in that browser; use Settings > Export JSON to move them elsewhere. Personal config exports are gitignored.
@@ -45,3 +49,7 @@ Open `haven.html` in a browser (and set it as your homepage if you like). Your t
 | 1.4.0 | 2026-12-28 | Stephen | "Review changes" dialog before Import JSON/Restore commits; optional Notes field on tiles (hover tooltip); live-refresh across open tabs/windows when another one saves |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._
+
+## License
+
+MIT — see [LICENSE](LICENSE).
