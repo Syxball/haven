@@ -1,3 +1,9 @@
+## 1.4.0 (2026-12-28)
+
+- Import JSON and Restore backup now show a "Review changes" dialog before committing (issue #19) — a summary of tabs/groups/tiles added, removed, changed or moved versus the current setup, with Cancel vs. Proceed, so an accidental wrong-file import or restore-to-the-wrong-backup can be caught before it lands
+- Tiles get an optional Notes field (issue #20), shown as a hover tooltip, for reference text like a device model or admin login hint that isn't an action to perform. Carried through JSON export/import and counted in the new diff summary above
+- Sync: if this page is open in more than one tab/window, saving in one now live-refreshes the others with a toast ("Updated in another tab") instead of silently setting up a later overwrite (issue #35). Listens for the `storage` event, which only fires in *other* tabs; doesn't force-close any dialog another tab has open
+
 ## 1.3.0 (2026-12-27)
 
 - Search bar: keyword-triggered search shortcuts (issue #21). Type a shortcut's keyword as the first word (e.g. "imdb inception") to jump straight to that site instead of the default search engine; a "Going to <keyword>" hint appears under the search box as soon as the keyword matches, and disappears otherwise. Typing the keyword alone (no query after it) goes to that site's base search page. Shortcuts are editable from Settings — add/edit/delete a keyword + URL prefix pair; seeded with `imdb` and `wiki` as examples. Scoped down from the issue's original ticket-ID-regex design to simple first-word keyword matching, per what was actually asked for
