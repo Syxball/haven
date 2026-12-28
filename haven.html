@@ -544,6 +544,24 @@ function snapshot() {
 }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
 
+/* ---------- cross-tab sync ---------- */
+/* `storage` only fires in *other* same-origin tabs/windows, never the one that wrote
+   the change, so this can't loop back on itself. Refreshes the board in place — it
+   doesn't touch any open dialog, so an in-progress edit there is left alone; saving
+   it afterwards will overwrite this update, same as before this existed. */
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || e.newValue == null || e.newValue === JSON.stringify(cfg)) return;
+  try {
+    const raw = safeJSONParse(e.newValue);
+    if (!raw || !(Array.isArray(raw.categories) || Array.isArray(raw.tabs))) return;
+    migrateConfig(raw);
+    cfg = Object.assign(DEFAULT(), raw);
+    if (!cfg.tabs.some(t => t.id === cfg.activeTab)) cfg.activeTab = cfg.tabs[0].id;
+    render();
+    toast('Updated in another tab');
+  } catch (err) {}
+});
+
 /* ---------- search ---------- */
 /* First word matched against a search shortcut's keyword (case-insensitive); the rest is its query. */
 function splitShortcut(q) {
