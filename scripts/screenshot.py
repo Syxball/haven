@@ -10,8 +10,9 @@ Usage:
 
 Seeds haven.html's localStorage with scripts/dummy-config.json (a generic
 sample board — no real tiles/links) and captures the board in all three
-themes, plus the Snippets shelf and Scratchpad panels, into docs/images/.
-Re-run this after a UI change that should be reflected in the docs.
+themes, plus the Snippets shelf, Scratchpad and Settings panels, into
+docs/images/. Re-run this after a UI change that should be reflected in
+the docs.
 """
 import json
 import time
@@ -89,6 +90,17 @@ def main():
         time.sleep(0.3)
         shoot("scratchpad")
         driver.find_element(By.CSS_SELECTOR, "#scratchDlg [data-close]").click()
+        time.sleep(0.2)
+
+        # Settings is taller than the board/shelf dialogs — a <dialog>'s max-height is
+        # tied to the viewport, not the document, so a short window would clip it (a
+        # full-page screenshot only captures what's actually rendered, not what's
+        # scrolled out of view inside the dialog's own internal scroll).
+        driver.set_window_size(1300, 2000)
+        driver.find_element(By.ID, "setBtn").click()
+        time.sleep(0.3)
+        shoot("settings")
+        driver.find_element(By.CSS_SELECTOR, '#setForm button[value="ok"]').click()
         time.sleep(0.2)
     finally:
         driver.quit()

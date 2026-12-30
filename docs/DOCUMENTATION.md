@@ -4,7 +4,7 @@
 
 A local startup page: one `haven.html` that shows your bookmarks as tiles inside movable, resizable group boxes, with a clock and search bar. No server or install needed. Open the file in a browser.
 
-## Screenshots
+Here's the board — a few groups of tiles and a to-do card, Dark theme:
 
 ![Board, Dark theme](images/board-dark.png)
 
@@ -16,14 +16,6 @@ A local startup page: one `haven.html` that shows your bookmarks as tiles inside
 
 </details>
 
-**Snippets shelf**, with `{{var}}` templating:
-
-![Snippets shelf](images/snippets.png)
-
-**Scratchpad**:
-
-![Scratchpad](images/scratchpad.png)
-
 ## Feature Guide
 
 - **Search bar:** press "/" from anywhere on the board (not while typing in a field or a dialog is open) to jump focus there; a small "/" hint shows on the right side of the box when it's empty and unfocused. **Search shortcuts** (Settings, seeded with `imdb` and `wiki`): type a shortcut's keyword as the first word (e.g. "imdb inception") to jump straight to that site instead of your default search engine; a "Going to <keyword>" hint appears under the box as soon as the keyword matches. Typing the keyword alone with nothing after it goes to that site's base search page. Anything that doesn't match a keyword falls back to your default engine as before. Manage shortcuts from Settings via a dropdown — pick a keyword to see its URL prefix with Edit/Delete buttons, or add a new keyword + URL prefix pair (e.g. `https://www.imdb.com/find/?q=`) that the rest of what you typed is appended to.
@@ -32,14 +24,32 @@ A local startup page: one `haven.html` that shows your bookmarks as tiles inside
 - **Groups:** right-click anywhere in a group (its heading or its empty space) for its menu: Add tile, Rename, Clone, Export, Delete work locked or unlocked; Move up/down and "Auto size" only appear while unlocked; "Move to tab…" (only shown with 2+ tabs) moves the whole group, with its tiles, to another tab. Right-click the empty board for "Add group" to add a new one.
 - **Empty board space:** right-click anywhere outside a group (the open canvas) for Add tile (standalone), Add group, Add to-do card, or Add snippet — these were previously separate buttons at the bottom of the board, now reached only via this menu.
 - **Tabs:** right-click a tab for Rename, Clone tab, Export tab as JSON, Delete tab — works locked or unlocked. Left-click still switches to that tab; drag to reorder while unlocked.
-- **To-do cards:** a board item like a group — right-click the empty canvas for "Add to-do card" to add one. It resizes/drags like a group while unlocked. Right-click the card for Add item, Clear done, Rename, Clone, Export, Delete (plus Move up/down and Auto size while unlocked). Click an item's checkbox to tick it off; right-click an item for Edit/Delete. Done items hide after Settings' "hide done items" timer and are deleted for good after the "delete done items" timer (both configurable, 0 = never).
-- **Snippets:** a global shelf (header button, with a count badge) of saved copy-text snippets, independent of any tab. Click an entry to copy it. "Pin to board" drops a one-click copy tile for it onto the current board; editing the text from either the tile's Edit dialog or the shelf updates both, since they're the same underlying entry. Right-click the empty canvas or inside a group for "Add snippet" to create one and pin it in that spot in one step. Deleting a shelf entry that's pinned somewhere turns those tiles into independent (no-longer-synced) copy tiles instead of breaking them.
-- **Snippet/copy-tile variables:** any `{{name}}` in a snippet's or copy tile's text prompts for a value before copying, with a live preview of the result — the same name typed twice (case-insensitive) fills from one input. `{{date}}`, `{{today}}`, `{{time}}` and `{{now}}` fill in from the clock automatically instead, with no prompt; text with no `{{}}` at all (or only those four) still copies straight to the clipboard, same as before. Applies everywhere copy-text is copied — the Snippets shelf, a pinned snippet tile, and a plain copy tile alike.
+- **To-do cards:** a board item like a group (see the "Maintenance" card in the screenshot above) — right-click the empty canvas for "Add to-do card" to add one. It resizes/drags like a group while unlocked. Right-click the card for Add item, Clear done, Rename, Clone, Export, Delete (plus Move up/down and Auto size while unlocked). Click an item's checkbox to tick it off; right-click an item for Edit/Delete. Done items hide after Settings' "hide done items" timer and are deleted for good after the "delete done items" timer (both configurable, 0 = never).
+
+### Snippets
+
+A global shelf (header button, with a count badge) of saved copy-text snippets, independent of any tab. Click an entry to copy it. "Pin to board" drops a one-click copy tile for it onto the current board; editing the text from either the tile's Edit dialog or the shelf updates both, since they're the same underlying entry. Right-click the empty canvas or inside a group for "Add snippet" to create one and pin it in that spot in one step. Deleting a shelf entry that's pinned somewhere turns those tiles into independent (no-longer-synced) copy tiles instead of breaking them.
+
+Snippet and copy-tile text can also hold `{{name}}` variables — clicking one prompts for a value per name, with a live preview of the result, before copying (the same name typed twice, case-insensitive, fills from one input). `{{date}}`, `{{today}}`, `{{time}}` and `{{now}}` fill in from the clock automatically instead, with no prompt — see the "Backup note" example below. Text with no `{{}}` at all still copies straight to the clipboard, same as always. This applies everywhere copy-text is copied: the shelf, a pinned snippet tile, and a plain copy tile alike.
+
+![Snippets shelf](images/snippets.png)
+
 - **Move groups:** unlock, then drag a group by its heading. Positions snap to a 10px grid.
 - **Resize groups:** unlock, then drag the corner handle at the bottom-right of a group. Narrow a group to get columns of tiles (for example 2 across by 3 down).
 - **Reorder tiles:** unlock, then drag tiles within a group or onto another group.
-- **Scratchpad:** a header button (with a count badge) for a holding area of links separate from any tab or group — add one via its form, drag rows to reorder, "Add to Board" promotes one to a tile on the current tab (kept in the scratchpad afterwards only if "Keep links in scratchpad after adding to board" is on in Settings), "Edit" changes a row's name/URL in place, "×" removes it. Ctrl/Cmd+V anywhere on the board (not while a text field or dialog has focus) bulk-adds every pasted line as a scratchpad entry — invalid (non-http/https) lines are skipped.
-- **Settings:** search engine, theme (Dark, Light, Catppuccin Mocha), 12 or 24 hour clock, icon size, backup reminder interval, open links in a new tab, automatic favicon lookup for tiles without an icon (off by default — see Privacy below), to-do cards' hide-done-after-N-minutes and delete-done-after-N-days timers, show/hide the Scratchpad and Snippets header count badges independently (both on by default). Shows the project name and current version at the bottom.
+
+### Scratchpad
+
+A header button (with a count badge) for a holding area of links separate from any tab or group — add one via its form, drag rows to reorder, "Add to Board" promotes one to a tile on the current tab (kept in the scratchpad afterwards only if "Keep links in scratchpad after adding to board" is on in Settings), "Edit" changes a row's name/URL in place, "×" removes it. Ctrl/Cmd+V anywhere on the board (not while a text field or dialog has focus) bulk-adds every pasted line as a scratchpad entry — invalid (non-http/https) lines are skipped.
+
+![Scratchpad](images/scratchpad.png)
+
+### Settings
+
+Search engine, theme (Dark, Light, Catppuccin Mocha), icon size, backup reminder interval, open links in a new tab, automatic favicon lookup for tiles without an icon (off by default — see Privacy below), to-do cards' hide-done-after-N-minutes and delete-done-after-N-days timers, show/hide the Scratchpad and Snippets header count badges independently (both on by default), Export/Import JSON, automatic backups and restore, and (Chrome/Edge/Arc only) the autosave file link. Shows the project name and current version at the bottom.
+
+![Settings](images/settings.png)
+
 - **Saving:** everything is saved in the browser (localStorage) after each change. If this page is open in more than one tab/window, a save in one refreshes the board in the others live and shows "Updated in another tab" — it won't force-close a dialog another tab has open, so saving from there afterwards still overwrites the update.
 - **Export / Import JSON:** Settings > Export JSON writes `startpage-config-YYYY-MM-DD.json`; Import JSON loads one (also accepts a single exported tab or group). Use this to move your setup between machines. In Firefox the file goes to the browser's download folder (set it in Firefox Settings > General > Downloads). A file over 5 MB is rejected; an import with externally-hosted icons asks for confirmation first (see Privacy below). A full-config import (not a single tab/group) shows a "Review changes" dialog first, listing tabs/groups/tiles added, removed, changed or moved versus the current setup — Cancel leaves the current config untouched.
 - **Automatic backups:** the last 30 changes are kept; restore one from Settings, which also shows the "Review changes" dialog before committing. Moves and resizes are saved but not added to this list.
