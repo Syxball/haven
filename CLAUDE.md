@@ -11,7 +11,8 @@ This is a single-file static web page (no build step, no server), not a Python p
 ```
 haven/
 ├── haven.html      # the whole app: HTML, CSS and JS inline, no dependencies
-├── docs/           # CHANGELOG, DOCUMENTATION, RELEASE-CHECKLIST, completed/, superpowers/
+├── docs/           # CHANGELOG, DOCUMENTATION, RELEASE-CHECKLIST, completed/, superpowers/, images/
+├── scripts/        # screenshot.py: regenerates docs/images/ from a headless Firefox (dev-only, not part of the app)
 ├── README.md
 └── .gitignore      # keeps personal config exports (startpage-config*.json) out of the repo
 ```
@@ -31,3 +32,4 @@ haven/
 
 - If `haven.html` grows large, split CSS and JS into separate files rather than bolting on more (workspace rule: keep files small).
 - Features Firefox lacks (File System Access API autosave) are optional extras; core features must work in Firefox, which is the user's main browser.
+- `docs/images/` screenshots were captured headlessly via `scripts/screenshot.py` (Selenium + geckodriver driving Firefox, seeded with `scripts/dummy-config.json` — a generic sample board, no real data). Re-run it after a UI change that should show up in the docs, rather than hand-editing the PNGs. One-time setup: `brew install geckodriver` and `pip3 install selenium`. `let`/`const` top-level page variables (like `cfg`) aren't reachable from Selenium's injected scripts, only `window`-level functions are — the script works around this by seeding `localStorage` directly and reloading, rather than poking page state in place.

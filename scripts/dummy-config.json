@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "engine": "https://www.google.com/search?q=",
+  "theme": "dark",
+  "newtab": false,
+  "searchNewtab": false,
+  "scratchKeep": false,
+  "autoFavicon": false,
+  "backupDays": 7,
+  "iconSize": 20,
+  "showScratchBadge": true,
+  "showSnippetBadge": true,
+  "todoHideMin": 10,
+  "todoDeleteDays": 30,
+  "activeTab": "tab-home",
+  "tabs": [
+    {
+      "id": "tab-home",
+      "name": "Home",
+      "freeLayout": false,
+      "tiles": [],
+      "todos": [
+        {
+          "id": "todo-maint",
+          "name": "Maintenance",
+          "items": [
+            { "id": "i1", "text": "Check automatic backups", "checked": true, "doneAt": "RECENT_TIMESTAMP" },
+            { "id": "i2", "text": "Update NAS firmware", "checked": false, "doneAt": null },
+            { "id": "i3", "text": "Renew SSL certificate", "checked": false, "doneAt": null }
+          ]
+        }
+      ],
+      "categories": [
+        {
+          "id": "cat-home",
+          "name": "Home",
+          "tiles": [
+            { "id": "t1", "name": "UniFi", "url": "https://unifi.ui.com", "icon": "📡" },
+            { "id": "t2", "name": "Synology", "url": "http://synology.local:5000", "icon": "🗄️", "notes": "DSM 7 - admin login on the sticker underneath" },
+            { "id": "t3", "name": "Router", "url": "http://192.168.1.1", "icon": "📶" }
+          ]
+        },
+        {
+          "id": "cat-tools",
+          "name": "Tools",
+          "tiles": [
+            { "id": "t4", "name": "GitHub", "url": "https://github.com", "icon": "https://github.githubassets.com/favicons/favicon.svg" },
+            { "id": "t5", "name": "AWS Console", "url": "https://console.aws.amazon.com", "icon": "☁️" },
+            { "id": "t6", "name": "GitLab", "url": "https://gitlab.com", "icon": "🦊" }
+          ]
+        },
+        {
+          "id": "cat-media",
+          "name": "Media",
+          "tiles": [
+            { "id": "t7", "name": "Jellyfin", "url": "http://synology.local:8096", "icon": "🎬" },
+            { "id": "t8", "name": "Immich", "url": "http://synology.local:2283", "icon": "📷" }
+          ]
+        }
+      ]
+    }
+  ],
+  "snippets": [
+    { "id": "s1", "title": "SSH to a host", "text": "ssh admin@{{host}}" },
+    { "id": "s2", "title": "Backup note", "text": "Backup taken {{date}}" }
+  ],
+  "scratchpad": [
+    { "id": "sc1", "name": "Router docs", "url": "https://example.com/router-docs" },
+    { "id": "sc2", "name": "ISP support", "url": "https://example.com/isp-support" }
+  ],
+  "searchShortcuts": [
+    { "id": "ss1", "keyword": "imdb", "url": "https://www.imdb.com/find/?q=" },
+    { "id": "ss2", "keyword": "wiki", "url": "https://en.wikipedia.org/w/index.php?search=" }
+  ]
+}

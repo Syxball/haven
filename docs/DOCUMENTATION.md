@@ -4,6 +4,26 @@
 
 A local startup page: one `haven.html` that shows your bookmarks as tiles inside movable, resizable group boxes, with a clock and search bar. No server or install needed. Open the file in a browser.
 
+## Screenshots
+
+![Board, Dark theme](images/board-dark.png)
+
+<details>
+<summary>Light and Catppuccin Mocha themes</summary>
+
+![Board, Light theme](images/board-light.png)
+![Board, Catppuccin Mocha theme](images/board-mocha.png)
+
+</details>
+
+**Snippets shelf**, with `{{var}}` templating:
+
+![Snippets shelf](images/snippets.png)
+
+**Scratchpad**:
+
+![Scratchpad](images/scratchpad.png)
+
 ## Feature Guide
 
 - **Search bar:** press "/" from anywhere on the board (not while typing in a field or a dialog is open) to jump focus there; a small "/" hint shows on the right side of the box when it's empty and unfocused. **Search shortcuts** (Settings, seeded with `imdb` and `wiki`): type a shortcut's keyword as the first word (e.g. "imdb inception") to jump straight to that site instead of your default search engine; a "Going to <keyword>" hint appears under the box as soon as the keyword matches. Typing the keyword alone with nothing after it goes to that site's base search page. Anything that doesn't match a keyword falls back to your default engine as before. Manage shortcuts from Settings via a dropdown — pick a keyword to see its URL prefix with Edit/Delete buttons, or add a new keyword + URL prefix pair (e.g. `https://www.imdb.com/find/?q=`) that the rest of what you typed is appended to.
