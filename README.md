@@ -35,9 +35,30 @@ Open features, bugs and improvements are tracked as [GitHub Issues](https://gith
 
 This is a personal project and pull requests aren't accepted — they're closed automatically. Feel free to fork it and go your own direction; issues and ideas are still welcome.
 
-## Running
+## Getting Started
 
-Open `haven.html` in a browser (and set it as your homepage if you like). Your tiles and settings are saved in that browser; use Settings > Export JSON to move them elsewhere. Personal config exports are gitignored.
+There's nothing to install — it's one HTML file. Get a copy, then open it in a browser.
+
+**Option A: Download ZIP (no git required)**
+
+1. On the [repo's GitHub page](https://github.com/Syxball/haven), click the green **Code** button, then **Download ZIP**.
+2. Unzip it (double-click the `.zip` on macOS/Windows; `unzip haven-main.zip` on Linux).
+3. Open `haven.html`:
+   - **macOS:** double-click it, or from Terminal: `open haven.html`
+   - **Windows:** double-click it, or from Command Prompt: `start haven.html`
+   - **Linux:** double-click it, or from a terminal: `xdg-open haven.html`
+
+**Option B: Clone with git**
+
+```
+git clone https://github.com/Syxball/haven.git
+cd haven
+open haven.html      # macOS — use `start haven.html` on Windows, `xdg-open haven.html` on Linux
+```
+
+Cloning also makes it easy to pull future updates with `git pull`.
+
+**After opening it:** set it as your browser's homepage/new-tab page if you'd like it to greet you every time. Your tiles and settings save automatically in that browser (no account, no server); use Settings > Export JSON any time you want a backup or to move them to another machine. Personal config exports are gitignored, so they never get committed by accident.
 
 ## Version History
 
