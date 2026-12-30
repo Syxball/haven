@@ -221,19 +221,27 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 </dialog>
 <dialog id="snippetDlg">
   <h3>Snippets</h3>
-  <p style="color:var(--muted);font-size:.85rem;margin:0 0 10px">Click a snippet to copy it. Pin one to put a one-click copy tile on the current board — it stays linked, so editing either updates both.</p>
+  <p style="color:var(--muted);font-size:.85rem;margin:0 0 10px">Click a snippet to copy it. Pin one to put a one-click copy tile on the current board — it stays linked, so editing either updates both. Use <code>{{name}}</code> for a value you'll type in each time, or <code>{{date}}</code>/<code>{{today}}</code>/<code>{{time}}</code>/<code>{{now}}</code> to fill in from the clock automatically.</p>
   <div id="snippetList"></div>
   <form id="snippetAddForm" class="row" style="margin-top:12px;gap:8px;justify-content:flex-start;flex-wrap:wrap">
     <input name="title" placeholder="Title" style="flex:1;min-width:120px">
-    <input name="text" placeholder="Text to copy" style="flex:2;min-width:160px">
+    <input name="text" placeholder="Text to copy, e.g. less /{{folder}}/{{file}}" style="flex:2;min-width:160px">
     <button type="submit" class="primary">Add</button>
   </form>
   <div class="row"><button type="button" data-close>Done</button></div>
 </dialog>
+
+<dialog id="varDlg"><form method="dialog" id="varForm">
+  <h3>Fill in the snippet</h3>
+  <div id="varFields"></div>
+  <label>Preview</label>
+  <pre id="varPreview" style="white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:8px;padding:9px 12px;margin:4px 0 0;font:inherit;max-height:160px;overflow:auto"></pre>
+  <div class="row"><button value="cancel" type="button" data-close>Cancel</button><button class="primary" value="ok">Copy</button></div>
+</form></dialog>
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const KEY = 'startpage.config.v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const DEFAULT = () => {
@@ -662,7 +670,7 @@ function tileNode(cat, t) {
   a.append(iconNode(t), el('div', { className: 'name', textContent: t.name }));
   a.addEventListener('click', e => {
     if (unlocked) { e.preventDefault(); openTile(cat, t); return; }
-    if (isCopy) { e.preventDefault(); copyText(resolveCopyText(t)); }
+    if (isCopy) { e.preventDefault(); copyTemplated(resolveCopyText(t)); }
   });
   a.addEventListener('contextmenu', e => openTileMenu(e, cat, t));
   a.addEventListener('dragstart', e => { dragged = { catId: cat.id, id: t.id }; a.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
@@ -718,9 +726,55 @@ function copyText(text, msg) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
   else fallback();
 }
+/* ---------- copy-text templating: {{var}}, plus {{date}}/{{today}}/{{time}}/{{now}} from the clock ---------- */
+const SPECIAL_VARS = {
+  date: () => new Date().toISOString().slice(0, 10),
+  today: () => SPECIAL_VARS.date(),
+  time: () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); },
+  now: () => SPECIAL_VARS.date() + ' ' + SPECIAL_VARS.time(),
+};
+const VAR_RE = /\{\{\s*([^{}]+?)\s*\}\}/g;
+function fillSpecialVars(text) {
+  return text.replace(VAR_RE, (m, name) => { const fn = SPECIAL_VARS[name.toLowerCase()]; return fn ? fn() : m; });
+}
+/* Ordered, de-duplicated (case-insensitive) [key, displayName] pairs for whatever {{}} placeholders
+   are still in the text after the special ones above have already been substituted out. */
+function templateVarNames(text) {
+  const seen = new Map();
+  text.replace(VAR_RE, (m, name) => { const key = name.toLowerCase(); if (!seen.has(key)) seen.set(key, name.trim()); return m; });
+  return [...seen.entries()];
+}
+function fillVars(text, values) {
+  return text.replace(VAR_RE, (m, name) => { const v = values[name.toLowerCase()]; return v ? v : m; });
+}
+/* Central copy entry point for any copy-text tile or snippet. {{date}}/{{today}}/{{time}}/{{now}} are
+   always filled silently; any other {{var}} prompts for a value per name, with a live preview, before
+   copying. Text with no placeholders at all (the common case) still copies immediately, unchanged. */
+function copyTemplated(text, msg) {
+  const afterSpecials = fillSpecialVars(text);
+  const names = templateVarNames(afterSpecials);
+  if (!names.length) { copyText(afterSpecials, msg); return; }
+  const values = {};
+  names.forEach(([key]) => { values[key] = ''; });
+  const preview = $('#varPreview');
+  const update = () => { preview.textContent = fillVars(afterSpecials, values); };
+  const fields = $('#varFields');
+  fields.replaceChildren();
+  names.forEach(([key, label], i) => {
+    const input = el('input', { placeholder: label });
+    input.oninput = () => { values[key] = input.value; update(); };
+    fields.append(el('label', {}, label), input);
+    if (i === 0) setTimeout(() => input.focus(), 0);
+  });
+  update();
+  const dlg = $('#varDlg');
+  dlg.returnValue = '';
+  dlg.onclose = () => { if (dlg.returnValue === 'ok') copyText(fillVars(afterSpecials, values), msg); };
+  dlg.showModal();
+}
 function openTileMenu(e, cat, t) {
   const items = t.type === 'copy' ? [
-    mkMenuItem('Copy', () => copyText(resolveCopyText(t), 'Copied')),
+    mkMenuItem('Copy', () => copyTemplated(resolveCopyText(t), 'Copied')),
     mkMenuItem('Duplicate', () => cloneTileInPlace(cat, t)),
   ] : [
     mkMenuItem('Open in new tab', () => window.open(safeUrl(t.url), '_blank', 'noopener')),
@@ -1284,7 +1338,7 @@ function renderSnippets() {
     const del = el('button', { textContent: '×', title: 'Delete' });
     del.onclick = e => { e.stopPropagation(); deleteSnippet(s.id); };
     row.append(pin, edit, del);
-    row.addEventListener('click', e => { if (e.target.closest('button')) return; copyText(s.text, 'Copied'); });
+    row.addEventListener('click', e => { if (e.target.closest('button')) return; copyTemplated(s.text, 'Copied'); });
     list.append(row);
   });
 }

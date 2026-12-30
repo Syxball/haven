@@ -1,3 +1,7 @@
+## 1.5.0 (2026-12-30)
+
+- Snippets and copy tiles support `{{name}}` variables (issue #42). Clicking one prompts for each placeholder's value with a live preview of the resolved text before copying; the same name used twice (case-insensitive) fills from one input. `{{date}}`, `{{today}}`, `{{time}}` and `{{now}}` fill in from the clock automatically instead, with no prompt. Text with no placeholders — the vast majority of existing snippets — still copies straight to the clipboard, unchanged. Applies everywhere copy-text is copied: the Snippets shelf, a pinned snippet tile, and a plain copy tile alike
+
 ## 1.4.0 (2026-12-28)
 
 - Import JSON and Restore backup now show a "Review changes" dialog before committing (issue #19) — a summary of tabs/groups/tiles added, removed, changed or moved versus the current setup, with Cancel vs. Proceed, so an accidental wrong-file import or restore-to-the-wrong-backup can be caught before it lands
