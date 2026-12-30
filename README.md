@@ -2,6 +2,8 @@
 
 A local, self-contained startup page / dashboard in the spirit of Homarr: a single `haven.html` you open in your browser. Groups of bookmarks as tiles, fully customisable, with settings saved as JSON so they move easily between machines.
 
+For the full user guide and architecture overview, see [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
+
 ## Key Features
 
 - Single file, no server, no build, no dependencies
