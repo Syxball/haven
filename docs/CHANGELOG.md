@@ -1,3 +1,7 @@
+## 1.6.0 (2026-12-31)
+
+- Known-app icon picker: new "AI" group with 16 AI companies/tools (Anthropic/Claude, OpenAI/ChatGPT, Gemini, Mistral AI, Meta AI, Microsoft Copilot, Perplexity, DeepSeek, xAI/Grok, Stability AI, Midjourney, Runway, ElevenLabs, Hugging Face, Cohere, Character.AI). Moved Gemini out of "Companies & brands" into the new group to avoid a duplicate entry
+
 ## 1.5.0 (2026-12-30)
 
 - Snippets and copy tiles support `{{name}}` variables (issue #42). Clicking one prompts for each placeholder's value with a live preview of the resolved text before copying; the same name used twice (case-insensitive) fills from one input. `{{date}}`, `{{today}}`, `{{time}}` and `{{now}}` fill in from the clock automatically instead, with no prompt. Text with no placeholders — the vast majority of existing snippets — still copies straight to the clipboard, unchanged. Applies everywhere copy-text is copied: the Snippets shelf, a pinned snippet tile, and a plain copy tile alike

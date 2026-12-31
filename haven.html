@@ -241,7 +241,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 const KEY = 'startpage.config.v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const DEFAULT = () => {
@@ -404,6 +404,24 @@ function countRemoteIcons(data) {
    like Synology DSM, UniFi) or just to save hunting for one. Picking one just
    fills the Icon field. Grouped into optgroups; each URL verified (curl 200). */
 const KNOWN_APPS = {
+  'AI': [
+    ['Anthropic / Claude', 'https://claude.ai/favicon.ico'],
+    ['Character.AI', 'https://character.ai/favicon.ico'],
+    ['Cohere', 'https://cohere.com/favicon.ico'],
+    ['DeepSeek', 'https://chat.deepseek.com/favicon.ico'],
+    ['ElevenLabs', 'https://elevenlabs.io/favicon.ico'],
+    ['Gemini', 'https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png'],
+    ['Hugging Face', 'https://huggingface.co/favicon.ico'],
+    ['Meta AI', 'https://www.meta.ai/favicon.ico'],
+    ['Microsoft Copilot', 'https://copilot.microsoft.com/favicon.ico'],
+    ['Midjourney', 'https://www.google.com/s2/favicons?sz=64&domain=midjourney.com'],
+    ['Mistral AI', 'https://mistral.ai/favicon.ico'],
+    ['OpenAI / ChatGPT', 'https://openai.com/favicon.ico'],
+    ['Perplexity', 'https://www.perplexity.ai/favicon.ico'],
+    ['Runway', 'https://app.runwayml.com/favicon.ico'],
+    ['Stability AI', 'https://stability.ai/favicon.ico'],
+    ['xAI / Grok', 'https://x.ai/favicon.ico'],
+  ],
   'Self-hosted apps': [
     ['AdGuard Home', 'https://st2.adguardcdn.com/favicons/adguard/apple-touch-icon.png'],
     ['ESPHome', 'https://esphome.io/favicon.svg'],
@@ -440,7 +458,6 @@ const KNOWN_APPS = {
     ['Dropbox', 'https://cfl.dropboxstatic.com/static/images/favicon.ico'],
     ['Epic Games Store', 'https://dev.epicgames.com/favicon.ico'],
     ['Figma', 'https://static.figma.com/app/icon/1/favicon.svg'],
-    ['Gemini', 'https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png'],
     ['GitHub', 'https://github.githubassets.com/favicons/favicon.svg'],
     ['GitLab', 'https://gitlab.com/favicon.ico'],
     ['GOG', 'https://www.gog.com/favicon.ico'],
