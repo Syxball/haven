@@ -71,7 +71,7 @@ Cloning also makes it easy to pull future updates with `git pull`.
 | 1.3.0 | 2026-12-27 | Stephen | Search bar: editable keyword-triggered shortcuts (e.g. "imdb inception") that jump straight to a site instead of the default search engine, with a live "Going to…" hint; Settings manages shortcuts via a picker dropdown |
 | 1.4.0 | 2026-12-28 | Stephen | "Review changes" dialog before Import JSON/Restore commits; optional Notes field on tiles (hover tooltip); live-refresh across open tabs/windows when another one saves |
 | 1.5.0 | 2026-12-30 | Stephen | Snippets and copy tiles support `{{name}}` variables, prompted for with a live preview before copying; `{{date}}`/`{{today}}`/`{{time}}`/`{{now}}` fill in from the clock automatically |
-| 1.6.0 | 2026-12-31 | Stephen | Known-app icon picker gets a new "AI" group (16 AI companies/tools) |
+| 1.5.1 | 2026-12-31 | Stephen | Known-app icon picker gets a new "AI" group (16 AI companies/tools) |
 
 _Full change history in [CHANGELOG.md](docs/CHANGELOG.md)._
 

@@ -1,4 +1,4 @@
-## 1.6.0 (2026-12-31)
+## 1.5.1 (2026-12-31)
 
 - Known-app icon picker: new "AI" group with 16 AI companies/tools (Anthropic/Claude, OpenAI/ChatGPT, Gemini, Mistral AI, Meta AI, Microsoft Copilot, Perplexity, DeepSeek, xAI/Grok, Stability AI, Midjourney, Runway, ElevenLabs, Hugging Face, Cohere, Character.AI). Moved Gemini out of "Companies & brands" into the new group to avoid a duplicate entry
 
